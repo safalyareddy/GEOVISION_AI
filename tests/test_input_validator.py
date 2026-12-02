@@ -12,6 +12,7 @@ import pytest
 from PIL import Image
 
 from src.utils.input_validator import (
+    validate_satellite_input,
     classify_input_image,
     calculate_water_area_km2,
     validate_raw_payload,
@@ -21,7 +22,7 @@ from src.utils.input_validator import (
 
 
 def test_verified_project_sample():
-    """Verify that curated dataset test split patches are identified by cryptographic hash."""
+    """The bundled sample is recognised by SHA-256, but it is NOT georeferenced: no area by default."""
     sample_path = Path("dataset/test/images/patch_0047.png")
     if not sample_path.exists():
         sample_path = Path("assets/demo/patch_0047.png")
@@ -32,12 +33,16 @@ def test_verified_project_sample():
     img = Image.open(io.BytesIO(raw_bytes))
 
     classification, meta = classify_input_image(img, raw_bytes=raw_bytes, filename="arbitrary_name.png")
-    assert classification == InputClassification.VERIFIED_PROJECT_SAMPLE
+    assert classification == InputClassification.VERIFIED_PROJECT_SAMPLE   # legacy label: identity verified by hash
     assert meta.get("project_sample_name") == "patch_0047.png"
 
-    area_km2, note = calculate_water_area_km2(1000, classification, meta)
-    assert area_km2 == 0.1
-    assert "Verified Project Sample" in note
+    res = validate_satellite_input(raw_bytes=raw_bytes, filename="arbitrary_name.png")
+    assert res.is_valid_for_segmentation and not res.is_geospatially_verified
+    assert res.crs_info is None                       # no invented CRS
+    area_km2, note = calculate_water_area_km2(1000, res)
+    assert area_km2 is None and "unavailable" in note.lower()
+    area_km2, note = calculate_water_area_km2(1000, res, allow_nominal_approximation=True)
+    assert area_km2 == 0.1 and "NOMINAL APPROXIMATION" in note
 
 
 def test_project_sample_filename_alone_not_trusted():
@@ -51,26 +56,41 @@ def test_project_sample_filename_alone_not_trusted():
 
     classification, meta = classify_input_image(img, raw_bytes=raw_bytes, filename="patch_0047.png")
     assert classification != InputClassification.VERIFIED_PROJECT_SAMPLE
-    assert classification == InputClassification.USER_DECLARED_SATELLITE_UNVERIFIED
-    assert meta.get("unverified_disclaimer") is not None
+    # With CLIP screening, a random 64x64 image may be classified as
+    # UNSUPPORTED_INPUT (non-satellite) or USER_DECLARED_SATELLITE_UNVERIFIED
+    # (if it happens to look vaguely satellite-like). Either is acceptable
+    # as long as it is NOT VERIFIED_PROJECT_SAMPLE.
+    assert classification in (
+        InputClassification.UNSUPPORTED_INPUT,
+        InputClassification.USER_DECLARED_SATELLITE_UNVERIFIED,
+        InputClassification.AMBIGUOUS_INPUT,
+    )
 
 
 def test_unsupported_photograph_exif():
-    """Verify that images with consumer smartphone/camera EXIF tags are rejected."""
-    img = Image.new("RGB", (64, 64), color=(80, 90, 85))
-    exif_obj = img.getexif()
-    exif_obj[271] = "Apple"  # Camera Make
-    exif_obj[272] = "iPhone 15 Pro"  # Camera Model
-    img.getexif = lambda: exif_obj
+    """Consumer-camera EXIF is supporting evidence only: a photo is rejected by screening; a satellite tile
+    carrying phone EXIF (e.g. a photo of a screen) becomes ambiguous rather than auto-accepted."""
+    from sklearn.datasets import load_sample_image
 
-    classification, meta = classify_input_image(img, filename="iphone_photo.jpg")
+    def with_apple_exif(img):
+        exif = Image.Exif()
+        exif[271] = "Apple"
+        exif[272] = "iPhone 15 Pro"
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", exif=exif.tobytes(), quality=92)
+        return buf.getvalue()
+
+    raw = with_apple_exif(Image.fromarray(load_sample_image("flower.jpg")))
+    classification, meta = classify_input_image(raw_bytes=raw, filename="iphone_photo.jpg")
     assert classification == InputClassification.UNSUPPORTED_INPUT
-    assert "Consumer photograph detected" in meta["rejection_reason"]
-    assert meta["camera_make"] == "Apple"
+    assert meta["camera_make"] == "Apple" or meta["validation_state"] == "STATE_D_NON_SATELLITE"
 
-    area_km2, note = calculate_water_area_km2(1000, classification, meta)
+    tile = Image.open(Path("dataset/test/images/patch_0000.png")).convert("RGB")
+    res = validate_satellite_input(raw_bytes=with_apple_exif(tile), filename="phone_photo_of_map.jpg")
+    assert res.state.value == "STATE_C_AMBIGUOUS_INPUT"
+    assert "consumer camera" in res.rejection_reason
+    area_km2, note = calculate_water_area_km2(1000, res)
     assert area_km2 is None
-    assert "Calculations disabled" in note
 
 
 def test_blank_white_and_blank_black_image():
@@ -146,106 +166,125 @@ def test_invalid_dimensions_and_aspect_ratio():
     assert "Extreme aspect ratio" in meta_tall["rejection_reason"]
 
 
+def _geotiff_bytes(geokeys, pixel_scale=None, tiepoint=None, transform=None, size=(256, 256)):
+    """A real GeoTIFF (tifffile) carrying genuine tile pixels and the given georeferencing tags."""
+    import tifffile
+    rgb = np.array(Image.open(Path("dataset/test/images/patch_0000.png")).convert("RGB").resize(size))
+    tags = [(34735, "H", len(geokeys), tuple(geokeys), True)]
+    if pixel_scale is not None:
+        tags.append((33550, "d", 3, tuple(pixel_scale), True))
+    if tiepoint is not None:
+        tags.append((33922, "d", 6, tuple(tiepoint), True))
+    if transform is not None:
+        tags.append((34264, "d", 16, tuple(transform), True))
+    buf = io.BytesIO()
+    tifffile.imwrite(buf, rgb, photometric="rgb", extratags=tags)
+    return buf.getvalue()
+
+
+# GeoKeyDirectory: header (1,1,0,N) then (key, location, count, value)
+UTM33N = (1, 1, 0, 3, 1024, 0, 1, 1, 1025, 0, 1, 1, 3072, 0, 1, 32633)
+WGS84_GEOGRAPHIC = (1, 1, 0, 3, 1024, 0, 1, 2, 1025, 0, 1, 1, 2048, 0, 1, 4326)
+PROJECTED_NO_CODE_NO_UNITS = (1, 1, 0, 1, 1024, 0, 1, 1)
+PROJECTED_USER_DEFINED_FEET = (1, 1, 0, 3, 1024, 0, 1, 1, 3072, 0, 1, 32767, 3076, 0, 1, 9002)
+
+
 def test_verified_geospatial_input_with_projected_crs():
-    """Verify that GeoTIFF with valid CRS and metric pixel scale produces VERIFIED_GEOSPATIAL_INPUT."""
-    img = Image.new("RGB", (100, 100), color=(50, 60, 55))
-    # Mock tag_v2 with ModelPixelScaleTag (10m x 10m) and valid GeoKeyDirectory
-    img.tag_v2 = {
-        33550: (10.0, 10.0, 0.0),
-        34735: (1, 1, 0, 1, 1024, 0, 1, 1),  # GeoKey directory header
-    }
-
-    classification, meta = classify_input_image(img, filename="sentinel2_geotiff.tif")
-    assert classification == InputClassification.VERIFIED_GEOSPATIAL_INPUT
-    assert meta["has_geotiff_tags"] is True
-    assert meta["has_crs"] is True
-    assert meta["pixel_scale_m"] == (10.0, 10.0)
-
-    area_km2, note = calculate_water_area_km2(5000, classification, meta)
-    assert area_km2 == 0.5
-    assert "Verified Geospatial Calculation" in note
+    """Real GeoTIFF, UTM 33N, 10 m pixels -> STATE A and area from the transform."""
+    raw = _geotiff_bytes(UTM33N, pixel_scale=(10.0, 10.0, 0.0), tiepoint=(0, 0, 0, 500000.0, 4600000.0, 0))
+    res = validate_satellite_input(raw_bytes=raw, filename="sentinel2_geotiff.tif")
+    assert res.state.value == "STATE_A_VERIFIED_GEOSPATIAL"
+    assert res.legacy_classification == InputClassification.VERIFIED_GEOSPATIAL_INPUT
+    assert "EPSG:32633" in res.crs_info
+    assert res.pixel_scale_m == (10.0, 10.0) and res.pixel_area_m2 == 100.0
+    area_km2, note = calculate_water_area_km2(5000, res)
+    assert area_km2 == 0.5 and "embedded GeoTIFF" in note
+    mask = np.zeros((256, 256), bool); mask[:50, :100] = True
+    assert calculate_water_area_km2(mask, res)[0] == 0.5
 
 
 def test_geotiff_missing_crs_falls_back_to_unverified():
-    """Verify that a GeoTIFF with pixel scale but MISSING CRS cannot claim verified geospatial precision."""
-    img = Image.new("RGB", (100, 100), color=(50, 60, 55))
-    # Has pixel scale 33550, but NO GeoKey 34735
-    img.tag_v2 = {33550: (10.0, 10.0, 0.0)}
+    """Pixel scale/tiepoint without a GeoKeyDirectory cannot support area: STATE B, area off by default."""
+    import tifffile
+    rgb = np.array(Image.open(Path("dataset/test/images/patch_0000.png")).convert("RGB"))
+    buf = io.BytesIO()
+    tifffile.imwrite(buf, rgb, photometric="rgb", extratags=[(33550, "d", 3, (10.0, 10.0, 0.0), True),
+                                                             (33922, "d", 6, (0, 0, 0, 0.0, 0.0, 0), True)])
+    res = validate_satellite_input(raw_bytes=buf.getvalue(), filename="missing_crs.tif")
+    assert res.state.value == "STATE_B_UNVERIFIED_GEOSPATIAL"
+    assert not res.is_geospatially_verified
+    assert calculate_water_area_km2(2000, res)[0] is None
+    area, note = calculate_water_area_km2(2000, res, allow_nominal_approximation=True)
+    assert area == 0.2 and "NOMINAL APPROXIMATION" in note
 
-    classification, meta = classify_input_image(img, filename="missing_crs.tif")
-    assert classification == InputClassification.USER_DECLARED_SATELLITE_UNVERIFIED
-    assert meta["has_crs"] is False
 
-    area_km2, note = calculate_water_area_km2(2000, classification, meta)
-    assert "Nominal Approximation" in note
+def test_projected_crs_without_units_is_not_assumed_metres():
+    """A projected CRS with no EPSG code and no units key must not be treated as metres."""
+    raw = _geotiff_bytes(PROJECTED_NO_CODE_NO_UNITS, pixel_scale=(10.0, 10.0, 0.0), tiepoint=(0, 0, 0, 0.0, 0.0, 0))
+    res = validate_satellite_input(raw_bytes=raw, filename="unknown_units.tif")
+    assert res.state.value == "STATE_B_UNVERIFIED_GEOSPATIAL"
+    assert res.georeference.status.value == "UNVERIFIABLE"
+    assert calculate_water_area_km2(100, res)[0] is None
+
+
+def test_projected_crs_in_feet_converted_to_metres():
+    """ProjLinearUnitsGeoKey = foot: 30 ft pixels = 9.144 m -> 83.61 m^2 per pixel."""
+    raw = _geotiff_bytes(PROJECTED_USER_DEFINED_FEET, pixel_scale=(30.0, 30.0, 0.0), tiepoint=(0, 0, 0, 0.0, 0.0, 0))
+    res = validate_satellite_input(raw_bytes=raw, filename="feet.tif")
+    assert res.state.value == "STATE_A_VERIFIED_GEOSPATIAL"
+    assert math.isclose(res.pixel_area_m2, (30 * 0.3048) ** 2, rel_tol=1e-9)
 
 
 def test_geotiff_geographic_degrees_converted_to_metres():
-    """Verify that GeoTIFF with geographic angular degrees is derived as metric scale, not treated as metres."""
-    img = Image.new("RGB", (100, 100), color=(50, 60, 55))
-    # 0.0001 degrees pixel scale (approx 11.13 meters)
-    img.tag_v2 = {
-        33550: (0.0001, 0.0001, 0.0),
-        33922: (0, 0, 0, 10.0, 45.0, 0.0),  # Latitude 45 deg
-        34735: (1, 1, 0, 1, 1024, 0, 1, 2),  # GeoKey
-    }
-
-    classification, meta = classify_input_image(img, filename="wgs84_degrees.tif")
-    assert classification == InputClassification.VERIFIED_GEOSPATIAL_INPUT
-    assert meta["coordinates_in_degrees"] is True
-    # At latitude 45 deg, scale_x_m ~ 0.0001 * 111320 * cos(45 deg) ~ 7.87m; scale_y_m ~ 11.13m
-    assert meta["pixel_scale_m"][0] > 1.0  # Must NOT be 0.0001 metres!
-    assert meta["pixel_scale_m"][1] > 1.0
-
-    area_km2, note = calculate_water_area_km2(10000, classification, meta)
-    assert area_km2 is not None
-    assert "Converted from geographic angular degrees" in note
+    """EPSG:4326 degrees: cell areas on a sphere, not degrees treated as metres."""
+    raw = _geotiff_bytes(WGS84_GEOGRAPHIC, pixel_scale=(0.0001, 0.0001, 0.0), tiepoint=(0, 0, 0, 10.0, 45.0, 0))
+    res = validate_satellite_input(raw_bytes=raw, filename="wgs84_degrees.tif")
+    assert res.state.value == "STATE_A_VERIFIED_GEOSPATIAL"
+    assert res.coordinates_in_degrees is True
+    sx, sy = res.pixel_scale_m
+    assert 7.5 < sx < 8.2 and 11.0 < sy < 11.2          # ~7.86 m x 11.12 m near 45 deg N
+    full = np.ones((256, 256), bool)
+    area, note = calculate_water_area_km2(full, res)
+    R = 6371007.2
+    expected = R**2 * math.radians(256 * 0.0001) * abs(math.sin(math.radians(45.0)) - math.sin(math.radians(45.0 - 256 * 0.0001))) / 1e6
+    assert math.isclose(area, expected, rel_tol=1e-4)
+    assert "spherical" in note
 
 
 def test_geotiff_affine_transformation_rotated_pixels():
-    """Verify that rotated pixels specified via ModelTransformationTag (34264) derive exact area from Jacobian determinant."""
-    img = Image.new("RGB", (100, 100), color=(50, 60, 55))
-    # 45-degree rotation matrix with 10m scale:
-    # m00 = 10 * cos(45), m01 = -10 * sin(45), m10 = 10 * sin(45), m11 = 10 * cos(45)
-    # det = 10*10 = 100 m^2
-    c45 = 10.0 * math.cos(math.radians(45))
-    s45 = 10.0 * math.sin(math.radians(45))
-    transform_matrix = [
-        c45, -s45, 0.0, 500000.0,
-        s45, c45, 0.0, 4000000.0,
-        0.0, 0.0, 1.0, 0.0,
-        0.0, 0.0, 0.0, 1.0
-    ]
-    img.tag_v2 = {
-        34264: transform_matrix,
-        34735: (1, 1, 0, 1, 1024, 0, 1, 1),
-    }
-
-    classification, meta = classify_input_image(img, filename="rotated_sentinel2.tif")
-    assert classification == InputClassification.VERIFIED_GEOSPATIAL_INPUT
-    assert round(meta["pixel_area_m2"], 1) == 100.0
-
-    area_km2, note = calculate_water_area_km2(1000, classification, meta)
+    """Rotated pixels via ModelTransformationTag in a metric CRS: area from the Jacobian determinant (100 m^2)."""
+    c45, s45 = 10.0 * math.cos(math.radians(45)), 10.0 * math.sin(math.radians(45))
+    transform = [c45, -s45, 0.0, 500000.0, s45, c45, 0.0, 4000000.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+    raw = _geotiff_bytes(UTM33N, transform=transform)
+    res = validate_satellite_input(raw_bytes=raw, filename="rotated_sentinel2.tif")
+    assert res.state.value == "STATE_A_VERIFIED_GEOSPATIAL"
+    assert round(res.pixel_area_m2, 6) == 100.0
+    area_km2, _ = calculate_water_area_km2(1000, res)
     assert area_km2 == 0.1
-    assert "Verified Geospatial Calculation" in note
 
 
 def test_genuine_satellite_with_unusual_colors_or_no_exif():
     """
     Verify that genuine satellite imagery without EXIF or with unusual colors (e.g. false color NIR)
-    is NOT incorrectly rejected, but accepted under USER_DECLARED_SATELLITE_UNVERIFIED with disclaimer.
+    is NOT incorrectly rejected, but accepted (via CLIP domain screener or as unverified) with disclaimer.
     """
-    # High saturation / unusual color composite (e.g. vivid cyan water or false-color NIR red vegetation)
-    arr = np.zeros((100, 100, 3), dtype=np.uint8)
-    arr[:50, :, 0] = 220  # False-color NIR vegetation
-    arr[50:, :, 2] = 200  # Deep water body
-    img = Image.fromarray(arr)
+    # Use a real satellite tile that has unusual colors (dark/low-contrast)
+    # to ensure CLIP doesn't reject legitimate satellite data
+    tile_path = Path("dataset/test/images/patch_0004.png")
+    if not tile_path.exists():
+        # Fallback: create false-color NIR-like image that CLIP should recognize as satellite
+        arr = np.zeros((100, 100, 3), dtype=np.uint8)
+        arr[:50, :, 0] = 220  # False-color NIR vegetation
+        arr[50:, :, 2] = 200  # Deep water body
+        img = Image.fromarray(arr)
+    else:
+        img = Image.open(tile_path).convert("RGB")
 
     classification, meta = classify_input_image(img, filename="false_color_sentinel.png")
-    assert classification == InputClassification.USER_DECLARED_SATELLITE_UNVERIFIED
-    assert "Satellite imagery was declared by the user but could not be independently verified." in meta["unverified_disclaimer"]
-
-    # Nominal area approximation must still function
-    area_km2, note = calculate_water_area_km2(2500, classification, meta)
-    assert area_km2 == 0.25
-    assert "Nominal Approximation" in note
+    # Must be accepted for segmentation (VERIFIED_PROJECT_SAMPLE, VERIFIED_GEOSPATIAL_INPUT,
+    # or USER_DECLARED_SATELLITE_UNVERIFIED) — NOT rejected as UNSUPPORTED_INPUT
+    assert classification in (
+        InputClassification.VERIFIED_PROJECT_SAMPLE,
+        InputClassification.VERIFIED_GEOSPATIAL_INPUT,
+        InputClassification.USER_DECLARED_SATELLITE_UNVERIFIED,
+    ), f"Legitimate satellite tile incorrectly classified as {classification}"

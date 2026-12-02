@@ -1,0 +1,41 @@
+{
+ "repo": "safalya06/geovision-water-segmentation-models",
+ "revision": "441a99034b36336c34d86c23cfe9c1a8114ca3a4",
+ "models": {
+  "fpn": {
+   "file": "fpn_best.pth",
+   "remote_lfs_sha256": "d21fa18c36beabdb0b139364d347a6e97c1cc00e83e9ba92630e9a7795119eb1",
+   "registry_sha256": "d21fa18c36beabdb0b139364d347a6e97c1cc00e83e9ba92630e9a7795119eb1",
+   "match": true,
+   "size": 92779733
+  },
+  "unet_plusplus": {
+   "file": "unet_plusplus_best.pth",
+   "remote_lfs_sha256": "497e246ef79d87f3b2255cc119e7ab8bd0045d48caf3d4710e9f6738e56c4548",
+   "registry_sha256": "497e246ef79d87f3b2255cc119e7ab8bd0045d48caf3d4710e9f6738e56c4548",
+   "match": true,
+   "size": 104528035
+  },
+  "deeplabv3_plus": {
+   "file": "deeplabv3_plus_best.pth",
+   "remote_lfs_sha256": "6c7c6dd4835d29be34b9eda03bdfca878914749a526c44cade99906cc1b1b827",
+   "registry_sha256": "6c7c6dd4835d29be34b9eda03bdfca878914749a526c44cade99906cc1b1b827",
+   "match": true,
+   "size": 89936639
+  },
+  "segformer": {
+   "file": "segformer_best.pth",
+   "remote_lfs_sha256": "2c762a52a5aa5cafb6aecb698bf483257fd5279bce3f3af7368850ba9354e986",
+   "registry_sha256": "2c762a52a5aa5cafb6aecb698bf483257fd5279bce3f3af7368850ba9354e986",
+   "match": true,
+   "size": 14949211
+  }
+ },
+ "screener_encoder": {
+  "repo": "smp-hub/resnet34.imagenet",
+  "revision": "7a57b34f723329ff020b3f8bc41771163c519d0c",
+  "remote_lfs_sha256": "6549ccd46a2d20a0a74fca866cfc5c6f9b3672d468b0a92aa94a58545a61103e",
+  "pinned_sha256": "6549ccd46a2d20a0a74fca866cfc5c6f9b3672d468b0a92aa94a58545a61103e",
+  "match": true
+ }
+}

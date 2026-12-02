@@ -1,0 +1,308 @@
+{
+ "E00_baseline_fpn_focaltversky [validation folds 3,0]": {
+  "threshold": 0.5,
+  "n_tiles": 48,
+  "TP": 81685,
+  "FP": 33815,
+  "FN": 48552,
+  "TN": 2981676,
+  "micro_iou": 0.49792139077853365,
+  "micro_dice": 0.6648164501072285,
+  "precision": 0.7072294372294372,
+  "recall": 0.6272027150502545,
+  "pixel_accuracy": 0.9738162358601888,
+  "false_positive_rate": 0.011213762534857508,
+  "false_negative_rate": 0.37279728494974546,
+  "size": {
+   "tiny<50": {
+    "pixel_recall": 0.003134796238244514,
+    "gt_pixels": 319,
+    "components_detected": 1,
+    "components": 24,
+    "detection_rate": 0.041666666666666664
+   },
+   "small50-499": {
+    "pixel_recall": 0.19412352018257026,
+    "gt_pixels": 7011,
+    "components_detected": 4,
+    "components": 31,
+    "detection_rate": 0.12903225806451613
+   },
+   "medium500-4999": {
+    "pixel_recall": 0.4770547873344944,
+    "gt_pixels": 47657,
+    "components_detected": 11,
+    "components": 27,
+    "detection_rate": 0.4074074074074074
+   },
+   "large>=5000": {
+    "pixel_recall": 0.7652890365448505,
+    "gt_pixels": 75250,
+    "components_detected": 3,
+    "components": 5,
+    "detection_rate": 0.6
+   }
+  },
+  "boundary_iou_d2": 0.11584463885719117,
+  "edge_recall_1px": 0.3388112476847954,
+  "interior_recall": 0.7713432982473378,
+  "interior_precision": 0.7590007613937131,
+  "fn_share_dim_water(<1.1x land median)": 0.3724254407645411,
+  "fp_share_bright_land(>land p75)": 0.6333579772290404
+ },
+ "E09_baseline_seed7 [validation folds 3,0]": {
+  "threshold": 0.5,
+  "n_tiles": 48,
+  "TP": 80066,
+  "FP": 39784,
+  "FN": 50171,
+  "TN": 2975707,
+  "micro_iou": 0.4709182983278536,
+  "micro_dice": 0.6403051737995178,
+  "precision": 0.6680517313308302,
+  "recall": 0.614771531899537,
+  "pixel_accuracy": 0.9714040756225586,
+  "false_positive_rate": 0.013193208004931867,
+  "false_negative_rate": 0.385228468100463,
+  "size": {
+   "tiny<50": {
+    "pixel_recall": 0.018808777429467086,
+    "gt_pixels": 319,
+    "components_detected": 1,
+    "components": 24,
+    "detection_rate": 0.041666666666666664
+   },
+   "small50-499": {
+    "pixel_recall": 0.162886892026815,
+    "gt_pixels": 7011,
+    "components_detected": 4,
+    "components": 31,
+    "detection_rate": 0.12903225806451613
+   },
+   "medium500-4999": {
+    "pixel_recall": 0.431542060977401,
+    "gt_pixels": 47657,
+    "components_detected": 9,
+    "components": 27,
+    "detection_rate": 0.3333333333333333
+   },
+   "large>=5000": {
+    "pixel_recall": 0.7754418604651163,
+    "gt_pixels": 75250,
+    "components_detected": 3,
+    "components": 5,
+    "detection_rate": 0.6
+   }
+  },
+  "boundary_iou_d2": 0.11164122137404581,
+  "edge_recall_1px": 0.32241118033338945,
+  "interior_recall": 0.7608174996008302,
+  "interior_precision": 0.6997695488127246,
+  "fn_share_dim_water(<1.1x land median)": 0.40724721452632,
+  "fp_share_bright_land(>land p75)": 0.6076563442589986
+ },
+ "E13_arch_unet [validation folds 3,0]": {
+  "threshold": 0.5,
+  "n_tiles": 48,
+  "TP": 85001,
+  "FP": 42331,
+  "FN": 45236,
+  "TN": 2973160,
+  "micro_iou": 0.49256524964072135,
+  "micro_dice": 0.6600250806579985,
+  "precision": 0.6675541105142462,
+  "recall": 0.6526639894960725,
+  "pixel_accuracy": 0.972163200378418,
+  "false_positive_rate": 0.014037846572913001,
+  "false_negative_rate": 0.34733601050392743,
+  "size": {
+   "tiny<50": {
+    "pixel_recall": 0.003134796238244514,
+    "gt_pixels": 319,
+    "components_detected": 1,
+    "components": 24,
+    "detection_rate": 0.041666666666666664
+   },
+   "small50-499": {
+    "pixel_recall": 0.18998716302952504,
+    "gt_pixels": 7011,
+    "components_detected": 3,
+    "components": 31,
+    "detection_rate": 0.0967741935483871
+   },
+   "medium500-4999": {
+    "pixel_recall": 0.560652160228298,
+    "gt_pixels": 47657,
+    "components_detected": 15,
+    "components": 27,
+    "detection_rate": 0.5555555555555556
+   },
+   "large>=5000": {
+    "pixel_recall": 0.756797342192691,
+    "gt_pixels": 75250,
+    "components_detected": 3,
+    "components": 5,
+    "detection_rate": 0.6
+   }
+  },
+  "boundary_iou_d2": 0.1384387659707074,
+  "edge_recall_1px": 0.38919009934332377,
+  "interior_recall": 0.781770839730284,
+  "interior_precision": 0.7051257906922642,
+  "fn_share_dim_water(<1.1x land median)": 0.4004332832257494,
+  "fp_share_bright_land(>land p75)": 0.6342633058515036
+ },
+ "E14_arch_unetpp [validation folds 3,0]": {
+  "threshold": 0.5,
+  "n_tiles": 48,
+  "TP": 80980,
+  "FP": 30988,
+  "FN": 49257,
+  "TN": 2984503,
+  "micro_iou": 0.5022794231663824,
+  "micro_dice": 0.6686897462893003,
+  "precision": 0.7232423549585596,
+  "recall": 0.621789506822178,
+  "pixel_accuracy": 0.9744908014933268,
+  "false_positive_rate": 0.010276270099960504,
+  "false_negative_rate": 0.37821049317782196,
+  "size": {
+   "tiny<50": {
+    "pixel_recall": 0.003134796238244514,
+    "gt_pixels": 319,
+    "components_detected": 1,
+    "components": 24,
+    "detection_rate": 0.041666666666666664
+   },
+   "small50-499": {
+    "pixel_recall": 0.2160890029952931,
+    "gt_pixels": 7011,
+    "components_detected": 5,
+    "components": 31,
+    "detection_rate": 0.16129032258064516
+   },
+   "medium500-4999": {
+    "pixel_recall": 0.5145938686866567,
+    "gt_pixels": 47657,
+    "components_detected": 11,
+    "components": 27,
+    "detection_rate": 0.4074074074074074
+   },
+   "large>=5000": {
+    "pixel_recall": 0.7300996677740864,
+    "gt_pixels": 75250,
+    "components_detected": 3,
+    "components": 5,
+    "detection_rate": 0.6
+   }
+  },
+  "boundary_iou_d2": 0.14505844110934366,
+  "edge_recall_1px": 0.351911096144132,
+  "interior_recall": 0.7525638978616784,
+  "interior_precision": 0.7736880650537906,
+  "fn_share_dim_water(<1.1x land median)": 0.3801490143532899,
+  "fp_share_bright_land(>land p75)": 0.6344391377307345
+ },
+ "PRODUCTION fpn.onnx [R2 test scene, locked tau 0.5]": {
+  "threshold": 0.5,
+  "n_tiles": 54,
+  "TP": 256886,
+  "FP": 81954,
+  "FN": 216760,
+  "TN": 2983344,
+  "micro_iou": 0.46235781137508997,
+  "micro_dice": 0.6323456650329975,
+  "precision": 0.7581336323928698,
+  "recall": 0.5423586391524472,
+  "pixel_accuracy": 0.9155923348885996,
+  "false_positive_rate": 0.02673606285587894,
+  "false_negative_rate": 0.4576413608475528,
+  "size": {
+   "tiny<50": {
+    "pixel_recall": 0.052050473186119876,
+    "gt_pixels": 634,
+    "components_detected": 1,
+    "components": 37,
+    "detection_rate": 0.02702702702702703
+   },
+   "small50-499": {
+    "pixel_recall": 0.08995137763371151,
+    "gt_pixels": 12340,
+    "components_detected": 4,
+    "components": 53,
+    "detection_rate": 0.07547169811320754
+   },
+   "medium500-4999": {
+    "pixel_recall": 0.5130104596174901,
+    "gt_pixels": 85854,
+    "components_detected": 20,
+    "components": 43,
+    "detection_rate": 0.46511627906976744
+   },
+   "large>=5000": {
+    "pixel_recall": 0.5648047852557775,
+    "gt_pixels": 374818,
+    "components_detected": 14,
+    "components": 22,
+    "detection_rate": 0.6363636363636364
+   }
+  },
+  "boundary_iou_d2": 0.10766077024555071,
+  "edge_recall_1px": 0.3165425273234534,
+  "interior_recall": 0.6156219436294122,
+  "interior_precision": 0.8057480003413579,
+  "fn_share_dim_water(<1.1x land median)": 0.22447868610444732,
+  "fp_share_bright_land(>land p75)": 0.6694609170998365
+ },
+ "E15_arch_deeplabv3p [validation folds 3,0]": {
+  "threshold": 0.5,
+  "n_tiles": 48,
+  "TP": 70699,
+  "FP": 30539,
+  "FN": 59538,
+  "TN": 2984952,
+  "micro_iou": 0.4397360302532716,
+  "micro_dice": 0.6108564639809915,
+  "precision": 0.6983444951500425,
+  "recall": 0.5428488064067815,
+  "pixel_accuracy": 0.9713652928670248,
+  "false_positive_rate": 0.010127372291941843,
+  "false_negative_rate": 0.45715119359321854,
+  "size": {
+   "tiny<50": {
+    "pixel_recall": 0.0,
+    "gt_pixels": 319,
+    "components_detected": 0,
+    "components": 24,
+    "detection_rate": 0.0
+   },
+   "small50-499": {
+    "pixel_recall": 0.23135073455997718,
+    "gt_pixels": 7011,
+    "components_detected": 5,
+    "components": 31,
+    "detection_rate": 0.16129032258064516
+   },
+   "medium500-4999": {
+    "pixel_recall": 0.33206034790272154,
+    "gt_pixels": 47657,
+    "components_detected": 4,
+    "components": 27,
+    "detection_rate": 0.14814814814814814
+   },
+   "large>=5000": {
+    "pixel_recall": 0.7076677740863787,
+    "gt_pixels": 75250,
+    "components_detected": 3,
+    "components": 5,
+    "detection_rate": 0.6
+   }
+  },
+  "boundary_iou_d2": 0.08650382792562887,
+  "edge_recall_1px": 0.2636807543357468,
+  "interior_recall": 0.6875422198749678,
+  "interior_precision": 0.7458297804306118,
+  "fn_share_dim_water(<1.1x land median)": 0.40731969498471565,
+  "fp_share_bright_land(>land p75)": 0.544516847309997
+ }
+}

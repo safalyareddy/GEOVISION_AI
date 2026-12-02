@@ -1,0 +1,20 @@
+# Research, training, ONNX export and the full test suite (includes the production runtime).
+-r requirements.txt
+torch>=2.0.0
+torchvision
+lightning>=2.0.0
+segmentation-models-pytorch>=0.3.3
+albumentations>=1.3.0
+matplotlib
+scikit-learn
+scikit-image
+onnx
+onnxscript>=0.1.0
+pyyaml
+hydra-core
+pytest
+transformers
+safetensors
+kagglehub
+mlflow
+tensorboard

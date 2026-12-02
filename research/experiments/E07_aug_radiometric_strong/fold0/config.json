@@ -1,0 +1,47 @@
+{
+ "exp_id": "E07_aug_radiometric_strong",
+ "description": "E00 with stronger radiometric augmentation incl. channel gain and coarse re-quantisation (scene R2 is exported with only 32-55 levels)",
+ "arch": "fpn",
+ "encoder": "resnet34",
+ "encoder_weights": "imagenet",
+ "loss": "focal_tversky",
+ "loss_params": {
+  "alpha": 0.3,
+  "beta": 0.7,
+  "gamma": 1.333
+ },
+ "lr": 0.0004,
+ "weight_decay": 0.0001,
+ "batch_size": 8,
+ "epochs": 40,
+ "patience": 8,
+ "warmup_epochs": 1,
+ "grad_clip": 1.0,
+ "water_oversample": 1.0,
+ "normalization": "none",
+ "augment": {
+  "d4": true,
+  "radiometric": {
+   "p": 0.85,
+   "brightness": [
+    0.6,
+    1.6
+   ],
+   "contrast": [
+    0.6,
+    1.5
+   ],
+   "gamma": [
+    0.7,
+    1.4
+   ],
+   "channel_gain": 0.1,
+   "noise_std": 0.004,
+   "quantize_levels": [
+    24,
+    60
+   ]
+  }
+ },
+ "seed": 42
+}

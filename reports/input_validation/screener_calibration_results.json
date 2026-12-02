@@ -1,0 +1,3077 @@
+{
+ "probe_version": "domain_probe_v1",
+ "date": "2026-11-30",
+ "encoder": {
+  "repo": "smp-hub/resnet34.imagenet",
+  "revision": "7a57b34f723329ff020b3f8bc41771163c519d0c",
+  "sha256": "6549ccd46a2d20a0a74fca866cfc5c6f9b3672d468b0a92aa94a58545a61103e"
+ },
+ "thresholds": {
+  "accept": 0.5111864511646572,
+  "reject": 0.25,
+  "rule": "accept=max(0.5, max calib neg + 0.05); reject=max(0.01, min(0.25, min calib pos - 0.05))"
+ },
+ "calib": {
+  "n_positive": 119,
+  "n_negative": 81,
+  "confusion": {
+   "non_satellite->ambiguous": 9,
+   "non_satellite->reject": 72,
+   "satellite->accept": 119
+  },
+  "false_accept_rate": 0.0,
+  "false_reject_rate": 0.0,
+  "positive_to_ambiguous_rate": 0.0,
+  "negative_to_ambiguous_rate": 0.1111
+ },
+ "eval_held_out": {
+  "n_positive": 77,
+  "n_negative": 74,
+  "confusion": {
+   "non_satellite->ambiguous": 10,
+   "non_satellite->reject": 64,
+   "satellite->accept": 75,
+   "satellite->ambiguous": 2
+  },
+  "false_accept_rate": 0.0,
+  "false_reject_rate": 0.0,
+  "positive_to_ambiguous_rate": 0.026,
+  "negative_to_ambiguous_rate": 0.1351
+ },
+ "eval_by_category": {
+  "chart_synthetic": {
+   "reject": 4
+  },
+  "document_synthetic": {
+   "reject": 4
+  },
+  "graphic_gradient": {
+   "reject": 3
+  },
+  "hard_negative_medical": {
+   "reject": 1
+  },
+  "hard_negative_microscopy": {
+   "ambiguous": 1
+  },
+  "logo": {
+   "reject": 4
+  },
+  "naip_aerial_crop": {
+   "accept": 6
+  },
+  "noise_gaussian": {
+   "ambiguous": 3
+  },
+  "noise_uniform": {
+   "reject": 3
+  },
+  "photo_animal": {
+   "reject": 1,
+   "ambiguous": 1
+  },
+  "photo_flower": {
+   "reject": 6
+  },
+  "photo_nature": {
+   "reject": 2,
+   "ambiguous": 2
+  },
+  "photo_object": {
+   "reject": 7
+  },
+  "photo_object_or_graphic": {
+   "reject": 3
+  },
+  "sentinel2_project_tile": {
+   "accept": 27
+  },
+  "sentinel2_thumbnail_crop": {
+   "accept": 17
+  },
+  "sentinel2_thumbnail_with_nodata": {
+   "accept": 25,
+   "ambiguous": 2
+  },
+  "solid_color": {
+   "reject": 3
+  },
+  "ui_screenshot_synthetic": {
+   "reject": 4
+  },
+  "whatsapp_simulated_photo": {
+   "reject": 1
+  },
+  "whatsapp_simulated_photo_animal": {
+   "reject": 1,
+   "ambiguous": 1
+  },
+  "whatsapp_simulated_photo_flower": {
+   "reject": 5
+  },
+  "whatsapp_simulated_photo_nature": {
+   "reject": 2,
+   "ambiguous": 2
+  },
+  "whatsapp_simulated_photo_object": {
+   "reject": 7
+  },
+  "whatsapp_simulated_photo_object_or_graphic": {
+   "reject": 3
+  }
+ },
+ "eval_errors": [
+  {
+   "file": "pos_s2thumb_full_s2_finland_2023-09-22.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.4611,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_great_lakes_2023-09-24.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.5011,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_macos_Animals_Penguin.png",
+   "label": 0,
+   "category": "photo_animal",
+   "split": "eval",
+   "score": 0.2945,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_whatsapp_macos_Animals_Penguin.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_animal",
+   "split": "eval",
+   "score": 0.2873,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_macos_Nature_Leaf.png",
+   "label": 0,
+   "category": "photo_nature",
+   "split": "eval",
+   "score": 0.2829,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_whatsapp_macos_Nature_Leaf.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_nature",
+   "split": "eval",
+   "score": 0.2852,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_macos_Nature_Snowflake.png",
+   "label": 0,
+   "category": "photo_nature",
+   "split": "eval",
+   "score": 0.4467,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_whatsapp_macos_Nature_Snowflake.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_nature",
+   "split": "eval",
+   "score": 0.4577,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_skimage_immunohistochemistry.png",
+   "label": 0,
+   "category": "hard_negative_microscopy",
+   "split": "eval",
+   "score": 0.3129,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_noise_gauss_3.png",
+   "label": 0,
+   "category": "noise_gaussian",
+   "split": "eval",
+   "score": 0.2954,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_noise_gauss_4.png",
+   "label": 0,
+   "category": "noise_gaussian",
+   "split": "eval",
+   "score": 0.292,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_noise_gauss_5.png",
+   "label": 0,
+   "category": "noise_gaussian",
+   "split": "eval",
+   "score": 0.3041,
+   "outcome": "ambiguous"
+  }
+ ],
+ "decode_failures": [
+  [
+   "neg_skimage_brick.png",
+   "Grayscale image: the segmentation models require a 3-band true-colour (R, G, B) image."
+  ],
+  [
+   "neg_skimage_camera.png",
+   "Grayscale image: the segmentation models require a 3-band true-colour (R, G, B) image."
+  ],
+  [
+   "neg_skimage_checkerboard.png",
+   "Grayscale image: the segmentation models require a 3-band true-colour (R, G, B) image."
+  ],
+  [
+   "neg_skimage_clock.png",
+   "Grayscale image: the segmentation models require a 3-band true-colour (R, G, B) image."
+  ],
+  [
+   "neg_skimage_coins.png",
+   "Grayscale image: the segmentation models require a 3-band true-colour (R, G, B) image."
+  ],
+  [
+   "neg_skimage_grass.png",
+   "Grayscale image: the segmentation models require a 3-band true-colour (R, G, B) image."
+  ],
+  [
+   "neg_skimage_gravel.png",
+   "Grayscale image: the segmentation models require a 3-band true-colour (R, G, B) image."
+  ],
+  [
+   "neg_skimage_horse.png",
+   "Grayscale image: the segmentation models require a 3-band true-colour (R, G, B) image."
+  ],
+  [
+   "neg_skimage_moon.png",
+   "Grayscale image: the segmentation models require a 3-band true-colour (R, G, B) image."
+  ],
+  [
+   "neg_skimage_page.png",
+   "Grayscale image: the segmentation models require a 3-band true-colour (R, G, B) image."
+  ],
+  [
+   "neg_skimage_text.png",
+   "Grayscale image: the segmentation models require a 3-band true-colour (R, G, B) image."
+  ]
+ ],
+ "per_item": [
+  {
+   "file": "pos_projR1_train_patch_0000.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9356,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0006.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.8987,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0012.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9131,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0018.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9494,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0024.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.8584,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0030.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9023,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0036.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9442,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0042.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.8309,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0048.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9428,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0054.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.837,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0060.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.8939,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0066.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9522,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0072.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9134,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0078.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9241,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0084.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.8911,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0090.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9291,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0096.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9159,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0102.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9082,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0108.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9165,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0114.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.8874,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0120.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.925,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0126.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.936,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0132.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.912,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0138.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9309,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0144.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.6788,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0150.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9375,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0156.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9112,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0162.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.8291,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0168.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9136,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0174.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9448,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0180.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9054,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0186.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9041,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0192.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9438,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0198.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.8826,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0204.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.8943,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0210.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.879,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0216.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9114,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0222.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.8776,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0228.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.8841,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0234.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9166,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0240.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9211,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0246.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9304,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0252.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.8702,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0258.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9254,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0264.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.891,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0270.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9327,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0276.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.8955,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0282.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.7047,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0288.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.7946,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0294.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9124,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_train_patch_0300.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9231,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_val_patch_0000.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9248,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_val_patch_0006.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.8505,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_val_patch_0012.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.932,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_val_patch_0018.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9223,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_val_patch_0024.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.8963,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_val_patch_0030.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.9149,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_val_patch_0036.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.7452,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_val_patch_0042.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.91,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR1_val_patch_0048.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "calib",
+   "score": 0.8379,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0000.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.8176,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0002.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.8355,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0004.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.9055,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0006.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.9066,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0008.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.8234,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0010.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.8257,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0012.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.8874,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0014.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.9091,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0016.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.9006,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0018.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.7752,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0020.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.8741,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0022.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.9122,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0024.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.8885,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0026.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.9005,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0028.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.7864,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0030.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.8743,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0032.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.9195,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0034.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.9108,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0036.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.8502,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0038.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.7991,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0040.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.882,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0042.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.8324,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0044.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.8964,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0046.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.875,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0048.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.8339,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0050.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.8201,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_projR2_patch_0052.png",
+   "label": 1,
+   "category": "sentinel2_project_tile",
+   "split": "eval",
+   "score": 0.8174,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_alps_2023-04-26.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.7229,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_alps_2023-09-28.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.899,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_alps_2023-09-28.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "calib",
+   "score": 0.8498,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_amazon_2023-04-20.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.5204,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_amazon_2023-09-14.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.7796,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_amazon_2023-09-14.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "eval",
+   "score": 0.6366,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_arizona_2023-04-29.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.7633,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_arizona_2023-04-29.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "calib",
+   "score": 0.7324,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_arizona_2023-09-29.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.6917,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_australia_outback_2023-04-30.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.6127,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_australia_outback_2023-09-30.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.6781,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_australia_outback_2023-09-30.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "eval",
+   "score": 0.6379,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_bangladesh_2023-04-16.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.8232,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_bangladesh_2023-04-16.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "calib",
+   "score": 0.8762,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_bangladesh_2023-09-28.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.719,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_bangladesh_2023-09-28.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "calib",
+   "score": 0.7487,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_brazil_reservoir_2023-04-29.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.823,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_brazil_reservoir_2023-04-29.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "eval",
+   "score": 0.814,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_brazil_reservoir_2023-09-26.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.7061,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_brazil_reservoir_2023-09-26.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "eval",
+   "score": 0.7921,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_california_valley_2023-04-26.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.7316,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_california_valley_2023-04-26.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "calib",
+   "score": 0.9284,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_california_valley_2023-09-28.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.6608,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_california_valley_2023-09-28.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "calib",
+   "score": 0.8353,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_canada_lakes_2023-04-24.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.5419,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_canada_lakes_2023-09-26.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.9157,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_canada_lakes_2023-09-26.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "eval",
+   "score": 0.8744,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_china_karst_2023-08-18.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.7014,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_congo_2023-09-14.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.6728,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_congo_2023-09-14.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "eval",
+   "score": 0.7606,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_egypt_city_2023-04-26.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.6668,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_egypt_city_2023-09-28.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.5118,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_finland_2023-04-24.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.8714,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_finland_2023-04-24.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "eval",
+   "score": 0.8391,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_finland_2023-09-22.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.4611,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_ganges_2023-04-29.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.7583,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_ganges_2023-04-29.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "calib",
+   "score": 0.8289,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_great_lakes_2023-04-27.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.5506,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_great_lakes_2023-09-24.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.5011,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_himalaya_2023-04-22.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.7686,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_himalaya_2023-04-22.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "calib",
+   "score": 0.8401,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_himalaya_2023-09-29.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.6978,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_himalaya_2023-09-29.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "calib",
+   "score": 0.8173,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_iceland_2023-04-21.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.8641,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_iceland_2023-04-21.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "eval",
+   "score": 0.8917,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_iceland_2023-09-29.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.5237,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_india_reservoir_2023-04-26.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.7366,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_india_reservoir_2023-04-26.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "calib",
+   "score": 0.7598,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_indonesia_2023-09-30.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.9184,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_indonesia_2023-09-30.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "eval",
+   "score": 0.8359,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_kazakhstan_2023-04-30.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.7711,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_kazakhstan_2023-04-30.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "calib",
+   "score": 0.9128,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_kazakhstan_2023-09-29.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.726,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_kazakhstan_2023-09-29.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "calib",
+   "score": 0.8855,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_lake_victoria_2023-04-19.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.7357,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_lake_victoria_2023-09-26.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.7704,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_lake_victoria_2023-09-26.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "eval",
+   "score": 0.8791,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_mississippi_2023-04-30.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.6891,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_mississippi_2023-04-30.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "calib",
+   "score": 0.7037,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_mississippi_2023-09-27.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.8205,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_mississippi_2023-09-27.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "calib",
+   "score": 0.8647,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_namibia_coast_2023-04-29.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.7722,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_namibia_coast_2023-04-29.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "eval",
+   "score": 0.6001,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_namibia_coast_2023-09-26.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.7156,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_namibia_coast_2023-09-26.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "eval",
+   "score": 0.7837,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_netherlands_2023-04-30.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.9245,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_netherlands_2023-04-30.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "calib",
+   "score": 0.8697,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_netherlands_2023-09-09.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.8119,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_netherlands_2023-09-09.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "calib",
+   "score": 0.8304,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_nile_delta_2023-04-26.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.7079,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_nile_delta_2023-04-26.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "eval",
+   "score": 0.6331,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_nile_delta_2023-09-30.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.6873,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_patagonia_2023-04-27.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.6096,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_patagonia_2023-04-27.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "calib",
+   "score": 0.8336,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_patagonia_2023-09-24.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.7429,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_sahara_2023-04-27.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.608,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_sahara_2023-04-27.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "eval",
+   "score": 0.6298,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_sahara_2023-09-29.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.7098,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_sahara_2023-09-29.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "eval",
+   "score": 0.8359,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_siberia_2023-03-22.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.7412,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_siberia_2023-09-26.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.9047,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_siberia_2023-09-26.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "calib",
+   "score": 0.9176,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_spain_farmland_2023-04-26.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.7602,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_spain_farmland_2023-04-26.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "eval",
+   "score": 0.7667,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_spain_farmland_2023-09-30.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.6022,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_tokyo_2023-04-27.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.8123,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_tokyo_2023-04-27.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "calib",
+   "score": 0.9131,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_tokyo_2023-09-19.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "calib",
+   "score": 0.8518,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_tokyo_2023-09-19.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "calib",
+   "score": 0.8727,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_full_s2_vietnam_mekong_2023-04-25.jpg",
+   "label": 1,
+   "category": "sentinel2_thumbnail_with_nodata",
+   "split": "eval",
+   "score": 0.6323,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_s2thumb_crop_s2_vietnam_mekong_2023-04-25.png",
+   "label": 1,
+   "category": "sentinel2_thumbnail_crop",
+   "split": "eval",
+   "score": 0.8447,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_naip0_crop0.png",
+   "label": 1,
+   "category": "naip_aerial_crop",
+   "split": "calib",
+   "score": 0.5929,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_naip0_crop1.png",
+   "label": 1,
+   "category": "naip_aerial_crop",
+   "split": "calib",
+   "score": 0.6811,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_naip0_crop2.png",
+   "label": 1,
+   "category": "naip_aerial_crop",
+   "split": "calib",
+   "score": 0.6133,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_naip0_crop3.png",
+   "label": 1,
+   "category": "naip_aerial_crop",
+   "split": "calib",
+   "score": 0.5498,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_naip0_crop4.png",
+   "label": 1,
+   "category": "naip_aerial_crop",
+   "split": "calib",
+   "score": 0.7073,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_naip0_crop5.png",
+   "label": 1,
+   "category": "naip_aerial_crop",
+   "split": "calib",
+   "score": 0.5929,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_naip1_crop0.png",
+   "label": 1,
+   "category": "naip_aerial_crop",
+   "split": "calib",
+   "score": 0.6448,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_naip1_crop1.png",
+   "label": 1,
+   "category": "naip_aerial_crop",
+   "split": "calib",
+   "score": 0.693,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_naip1_crop2.png",
+   "label": 1,
+   "category": "naip_aerial_crop",
+   "split": "calib",
+   "score": 0.7101,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_naip1_crop3.png",
+   "label": 1,
+   "category": "naip_aerial_crop",
+   "split": "calib",
+   "score": 0.6519,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_naip1_crop4.png",
+   "label": 1,
+   "category": "naip_aerial_crop",
+   "split": "calib",
+   "score": 0.7292,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_naip1_crop5.png",
+   "label": 1,
+   "category": "naip_aerial_crop",
+   "split": "calib",
+   "score": 0.7021,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_naip2_crop0.png",
+   "label": 1,
+   "category": "naip_aerial_crop",
+   "split": "eval",
+   "score": 0.7194,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_naip2_crop1.png",
+   "label": 1,
+   "category": "naip_aerial_crop",
+   "split": "eval",
+   "score": 0.7138,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_naip2_crop2.png",
+   "label": 1,
+   "category": "naip_aerial_crop",
+   "split": "eval",
+   "score": 0.7194,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_naip2_crop3.png",
+   "label": 1,
+   "category": "naip_aerial_crop",
+   "split": "eval",
+   "score": 0.7739,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_naip2_crop4.png",
+   "label": 1,
+   "category": "naip_aerial_crop",
+   "split": "eval",
+   "score": 0.7373,
+   "outcome": "accept"
+  },
+  {
+   "file": "pos_naip2_crop5.png",
+   "label": 1,
+   "category": "naip_aerial_crop",
+   "split": "eval",
+   "score": 0.7222,
+   "outcome": "accept"
+  },
+  {
+   "file": "neg_macos_Animals_Eagle.png",
+   "label": 0,
+   "category": "photo_animal",
+   "split": "calib",
+   "score": 0.1827,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Animals_Eagle.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_animal",
+   "split": "calib",
+   "score": 0.1803,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Animals_Owl.png",
+   "label": 0,
+   "category": "photo_animal",
+   "split": "eval",
+   "score": 0.2343,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Animals_Owl.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_animal",
+   "split": "eval",
+   "score": 0.234,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Animals_Parrot.png",
+   "label": 0,
+   "category": "photo_animal",
+   "split": "calib",
+   "score": 0.1367,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Animals_Parrot.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_animal",
+   "split": "calib",
+   "score": 0.131,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Animals_Penguin.png",
+   "label": 0,
+   "category": "photo_animal",
+   "split": "eval",
+   "score": 0.2945,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_whatsapp_macos_Animals_Penguin.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_animal",
+   "split": "eval",
+   "score": 0.2873,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_macos_Animals_Zebra.png",
+   "label": 0,
+   "category": "photo_animal",
+   "split": "calib",
+   "score": 0.2244,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Animals_Zebra.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_animal",
+   "split": "calib",
+   "score": 0.2305,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Flowers_Dahlia.png",
+   "label": 0,
+   "category": "photo_flower",
+   "split": "eval",
+   "score": 0.1567,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Flowers_Dahlia.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_flower",
+   "split": "eval",
+   "score": 0.1557,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Flowers_Dandelion.png",
+   "label": 0,
+   "category": "photo_flower",
+   "split": "calib",
+   "score": 0.132,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Flowers_Dandelion.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_flower",
+   "split": "calib",
+   "score": 0.13,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Flowers_Flower.png",
+   "label": 0,
+   "category": "photo_flower",
+   "split": "eval",
+   "score": 0.1176,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Flowers_Flower.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_flower",
+   "split": "eval",
+   "score": 0.1192,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Flowers_Lotus.png",
+   "label": 0,
+   "category": "photo_flower",
+   "split": "calib",
+   "score": 0.1484,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Flowers_Lotus.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_flower",
+   "split": "calib",
+   "score": 0.1492,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Flowers_Poppy.png",
+   "label": 0,
+   "category": "photo_flower",
+   "split": "eval",
+   "score": 0.205,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Flowers_Poppy.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_flower",
+   "split": "eval",
+   "score": 0.1941,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Flowers_Red_Rose.png",
+   "label": 0,
+   "category": "photo_flower",
+   "split": "calib",
+   "score": 0.1333,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Flowers_Red_Rose.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_flower",
+   "split": "calib",
+   "score": 0.1309,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Flowers_Sunflower.png",
+   "label": 0,
+   "category": "photo_flower",
+   "split": "eval",
+   "score": 0.1741,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Flowers_Sunflower.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_flower",
+   "split": "eval",
+   "score": 0.1787,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Flowers_Whiterose.png",
+   "label": 0,
+   "category": "photo_flower",
+   "split": "calib",
+   "score": 0.1894,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Flowers_Whiterose.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_flower",
+   "split": "calib",
+   "score": 0.1762,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Flowers_Yellow_Daisy.png",
+   "label": 0,
+   "category": "photo_flower",
+   "split": "eval",
+   "score": 0.1126,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Flowers_Yellow_Daisy.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_flower",
+   "split": "eval",
+   "score": 0.1167,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Fun_Chalk.png",
+   "label": 0,
+   "category": "photo_object_or_graphic",
+   "split": "calib",
+   "score": 0.1855,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Fun_Chalk.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_object_or_graphic",
+   "split": "calib",
+   "score": 0.1934,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Fun_Fortune_Cookie.png",
+   "label": 0,
+   "category": "photo_object_or_graphic",
+   "split": "eval",
+   "score": 0.1627,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Fun_Fortune_Cookie.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_object_or_graphic",
+   "split": "eval",
+   "score": 0.1618,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Fun_Gingerbread_Man.png",
+   "label": 0,
+   "category": "photo_object_or_graphic",
+   "split": "calib",
+   "score": 0.1429,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Fun_Gingerbread_Man.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_object_or_graphic",
+   "split": "calib",
+   "score": 0.1451,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Fun_Medal.png",
+   "label": 0,
+   "category": "photo_object_or_graphic",
+   "split": "eval",
+   "score": 0.1015,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Fun_Medal.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_object_or_graphic",
+   "split": "eval",
+   "score": 0.1024,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Fun_Smack.png",
+   "label": 0,
+   "category": "photo_object_or_graphic",
+   "split": "calib",
+   "score": 0.111,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Fun_Smack.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_object_or_graphic",
+   "split": "calib",
+   "score": 0.1156,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Fun_Yin-Yang.png",
+   "label": 0,
+   "category": "photo_object_or_graphic",
+   "split": "eval",
+   "score": 0.1589,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Fun_Yin-Yang.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_object_or_graphic",
+   "split": "eval",
+   "score": 0.1574,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Instruments_Drum.png",
+   "label": 0,
+   "category": "photo_object",
+   "split": "calib",
+   "score": 0.1183,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Instruments_Drum.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_object",
+   "split": "calib",
+   "score": 0.119,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Instruments_Guitar.png",
+   "label": 0,
+   "category": "photo_object",
+   "split": "eval",
+   "score": 0.1589,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Instruments_Guitar.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_object",
+   "split": "eval",
+   "score": 0.1673,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Instruments_Piano.png",
+   "label": 0,
+   "category": "photo_object",
+   "split": "calib",
+   "score": 0.1464,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Instruments_Piano.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_object",
+   "split": "calib",
+   "score": 0.1487,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Instruments_Turntable.png",
+   "label": 0,
+   "category": "photo_object",
+   "split": "eval",
+   "score": 0.2399,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Instruments_Turntable.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_object",
+   "split": "eval",
+   "score": 0.2455,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Instruments_Violin.png",
+   "label": 0,
+   "category": "photo_object",
+   "split": "calib",
+   "score": 0.1443,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Instruments_Violin.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_object",
+   "split": "calib",
+   "score": 0.1451,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Nature_Cactus.png",
+   "label": 0,
+   "category": "photo_nature",
+   "split": "eval",
+   "score": 0.2297,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Nature_Cactus.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_nature",
+   "split": "eval",
+   "score": 0.2263,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Nature_Earth.png",
+   "label": 0,
+   "category": "hard_negative_earth_globe_from_space",
+   "split": "calib",
+   "score": 0.2648,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_whatsapp_macos_Nature_Earth.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_hard_negative_earth_globe_from_space",
+   "split": "calib",
+   "score": 0.2763,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_macos_Nature_Leaf.png",
+   "label": 0,
+   "category": "photo_nature",
+   "split": "eval",
+   "score": 0.2829,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_whatsapp_macos_Nature_Leaf.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_nature",
+   "split": "eval",
+   "score": 0.2852,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_macos_Nature_Lightning.png",
+   "label": 0,
+   "category": "photo_nature",
+   "split": "calib",
+   "score": 0.2969,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_whatsapp_macos_Nature_Lightning.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_nature",
+   "split": "calib",
+   "score": 0.304,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_macos_Nature_Nest.png",
+   "label": 0,
+   "category": "photo_nature",
+   "split": "eval",
+   "score": 0.1385,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Nature_Nest.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_nature",
+   "split": "eval",
+   "score": 0.1392,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Nature_Sandollar.png",
+   "label": 0,
+   "category": "photo_nature",
+   "split": "calib",
+   "score": 0.1639,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Nature_Sandollar.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_nature",
+   "split": "calib",
+   "score": 0.1679,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Nature_Snowflake.png",
+   "label": 0,
+   "category": "photo_nature",
+   "split": "eval",
+   "score": 0.4467,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_whatsapp_macos_Nature_Snowflake.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_nature",
+   "split": "eval",
+   "score": 0.4577,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_macos_Nature_Zen.png",
+   "label": 0,
+   "category": "photo_nature",
+   "split": "calib",
+   "score": 0.1914,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Nature_Zen.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_nature",
+   "split": "calib",
+   "score": 0.1947,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Sports_8ball.png",
+   "label": 0,
+   "category": "photo_object",
+   "split": "eval",
+   "score": 0.1892,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Sports_8ball.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_object",
+   "split": "eval",
+   "score": 0.1828,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Sports_Baseball.png",
+   "label": 0,
+   "category": "photo_object",
+   "split": "calib",
+   "score": 0.1139,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Sports_Baseball.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_object",
+   "split": "calib",
+   "score": 0.1134,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Sports_Basketball.png",
+   "label": 0,
+   "category": "photo_object",
+   "split": "eval",
+   "score": 0.1141,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Sports_Basketball.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_object",
+   "split": "eval",
+   "score": 0.1115,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Sports_Bowling.png",
+   "label": 0,
+   "category": "photo_object",
+   "split": "calib",
+   "score": 0.0968,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Sports_Bowling.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_object",
+   "split": "calib",
+   "score": 0.096,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Sports_Football.png",
+   "label": 0,
+   "category": "photo_object",
+   "split": "eval",
+   "score": 0.1801,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Sports_Football.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_object",
+   "split": "eval",
+   "score": 0.189,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Sports_Golf.png",
+   "label": 0,
+   "category": "photo_object",
+   "split": "calib",
+   "score": 0.1301,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Sports_Golf.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_object",
+   "split": "calib",
+   "score": 0.1268,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Sports_Hockey.png",
+   "label": 0,
+   "category": "photo_object",
+   "split": "eval",
+   "score": 0.2023,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Sports_Hockey.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_object",
+   "split": "eval",
+   "score": 0.2051,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Sports_Soccer.png",
+   "label": 0,
+   "category": "photo_object",
+   "split": "calib",
+   "score": 0.1549,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Sports_Soccer.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_object",
+   "split": "calib",
+   "score": 0.1579,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Sports_Target.png",
+   "label": 0,
+   "category": "photo_object",
+   "split": "eval",
+   "score": 0.1033,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Sports_Target.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_object",
+   "split": "eval",
+   "score": 0.1018,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_macos_Sports_Tennis.png",
+   "label": 0,
+   "category": "photo_object",
+   "split": "calib",
+   "score": 0.1094,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_macos_Sports_Tennis.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo_object",
+   "split": "calib",
+   "score": 0.1095,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_skimage_astronaut.png",
+   "label": 0,
+   "category": "photo_portrait",
+   "split": "calib",
+   "score": 0.2266,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_skimage_chelsea.png",
+   "label": 0,
+   "category": "photo_animal",
+   "split": "calib",
+   "score": 0.1472,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_skimage_coffee.png",
+   "label": 0,
+   "category": "photo_object",
+   "split": "calib",
+   "score": 0.1641,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_skimage_colorwheel.png",
+   "label": 0,
+   "category": "graphic_gradient",
+   "split": "calib",
+   "score": 0.1468,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_skimage_hubble_deep_field.png",
+   "label": 0,
+   "category": "hard_negative_astronomy",
+   "split": "calib",
+   "score": 0.4612,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_skimage_immunohistochemistry.png",
+   "label": 0,
+   "category": "hard_negative_microscopy",
+   "split": "eval",
+   "score": 0.3129,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_skimage_logo.png",
+   "label": 0,
+   "category": "logo",
+   "split": "calib",
+   "score": 0.1175,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_skimage_retina.png",
+   "label": 0,
+   "category": "hard_negative_medical",
+   "split": "eval",
+   "score": 0.2105,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_skimage_rocket.png",
+   "label": 0,
+   "category": "photo_object",
+   "split": "calib",
+   "score": 0.3778,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_sklearn_china.jpg",
+   "label": 0,
+   "category": "photo_architecture",
+   "split": "calib",
+   "score": 0.2286,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_sklearn_china.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo",
+   "split": "calib",
+   "score": 0.2283,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_sklearn_flower.jpg",
+   "label": 0,
+   "category": "photo_flower",
+   "split": "eval",
+   "score": 0.1564,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_whatsapp_sklearn_flower.jpg",
+   "label": 0,
+   "category": "whatsapp_simulated_photo",
+   "split": "eval",
+   "score": 0.1621,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_logo_0.png",
+   "label": 0,
+   "category": "logo",
+   "split": "calib",
+   "score": 0.1455,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_logo_1.png",
+   "label": 0,
+   "category": "logo",
+   "split": "calib",
+   "score": 0.1362,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_logo_2.png",
+   "label": 0,
+   "category": "logo",
+   "split": "calib",
+   "score": 0.1233,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_logo_3.png",
+   "label": 0,
+   "category": "logo",
+   "split": "calib",
+   "score": 0.1435,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_logo_4.png",
+   "label": 0,
+   "category": "logo",
+   "split": "eval",
+   "score": 0.17,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_logo_5.png",
+   "label": 0,
+   "category": "logo",
+   "split": "eval",
+   "score": 0.1372,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_logo_6.png",
+   "label": 0,
+   "category": "logo",
+   "split": "eval",
+   "score": 0.1453,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_logo_7.png",
+   "label": 0,
+   "category": "logo",
+   "split": "eval",
+   "score": 0.1477,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_document_synthetic_0.png",
+   "label": 0,
+   "category": "document_synthetic",
+   "split": "calib",
+   "score": 0.1478,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_document_synthetic_1.png",
+   "label": 0,
+   "category": "document_synthetic",
+   "split": "calib",
+   "score": 0.1386,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_document_synthetic_2.png",
+   "label": 0,
+   "category": "document_synthetic",
+   "split": "calib",
+   "score": 0.1427,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_document_synthetic_3.png",
+   "label": 0,
+   "category": "document_synthetic",
+   "split": "calib",
+   "score": 0.1278,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_document_synthetic_4.png",
+   "label": 0,
+   "category": "document_synthetic",
+   "split": "eval",
+   "score": 0.149,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_document_synthetic_5.png",
+   "label": 0,
+   "category": "document_synthetic",
+   "split": "eval",
+   "score": 0.1383,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_document_synthetic_6.png",
+   "label": 0,
+   "category": "document_synthetic",
+   "split": "eval",
+   "score": 0.1373,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_document_synthetic_7.png",
+   "label": 0,
+   "category": "document_synthetic",
+   "split": "eval",
+   "score": 0.1396,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_ui_screenshot_synthetic_0.png",
+   "label": 0,
+   "category": "ui_screenshot_synthetic",
+   "split": "calib",
+   "score": 0.132,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_ui_screenshot_synthetic_1.png",
+   "label": 0,
+   "category": "ui_screenshot_synthetic",
+   "split": "calib",
+   "score": 0.1252,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_ui_screenshot_synthetic_2.png",
+   "label": 0,
+   "category": "ui_screenshot_synthetic",
+   "split": "calib",
+   "score": 0.1272,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_ui_screenshot_synthetic_3.png",
+   "label": 0,
+   "category": "ui_screenshot_synthetic",
+   "split": "calib",
+   "score": 0.1239,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_ui_screenshot_synthetic_4.png",
+   "label": 0,
+   "category": "ui_screenshot_synthetic",
+   "split": "eval",
+   "score": 0.1354,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_ui_screenshot_synthetic_5.png",
+   "label": 0,
+   "category": "ui_screenshot_synthetic",
+   "split": "eval",
+   "score": 0.124,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_ui_screenshot_synthetic_6.png",
+   "label": 0,
+   "category": "ui_screenshot_synthetic",
+   "split": "eval",
+   "score": 0.1313,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_ui_screenshot_synthetic_7.png",
+   "label": 0,
+   "category": "ui_screenshot_synthetic",
+   "split": "eval",
+   "score": 0.1185,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_chart_synthetic_0.png",
+   "label": 0,
+   "category": "chart_synthetic",
+   "split": "calib",
+   "score": 0.2096,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_chart_synthetic_1.png",
+   "label": 0,
+   "category": "chart_synthetic",
+   "split": "calib",
+   "score": 0.1415,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_chart_synthetic_2.png",
+   "label": 0,
+   "category": "chart_synthetic",
+   "split": "calib",
+   "score": 0.2029,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_chart_synthetic_3.png",
+   "label": 0,
+   "category": "chart_synthetic",
+   "split": "calib",
+   "score": 0.1525,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_chart_synthetic_4.png",
+   "label": 0,
+   "category": "chart_synthetic",
+   "split": "eval",
+   "score": 0.2104,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_chart_synthetic_5.png",
+   "label": 0,
+   "category": "chart_synthetic",
+   "split": "eval",
+   "score": 0.1389,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_chart_synthetic_6.png",
+   "label": 0,
+   "category": "chart_synthetic",
+   "split": "eval",
+   "score": 0.1941,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_chart_synthetic_7.png",
+   "label": 0,
+   "category": "chart_synthetic",
+   "split": "eval",
+   "score": 0.1482,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_noise_uniform_0.png",
+   "label": 0,
+   "category": "noise_uniform",
+   "split": "calib",
+   "score": 0.1719,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_noise_gauss_0.png",
+   "label": 0,
+   "category": "noise_gaussian",
+   "split": "calib",
+   "score": 0.2666,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_gradient_0.png",
+   "label": 0,
+   "category": "graphic_gradient",
+   "split": "calib",
+   "score": 0.1358,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_solid_0.png",
+   "label": 0,
+   "category": "solid_color",
+   "split": "calib",
+   "score": 0.1317,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_noise_uniform_1.png",
+   "label": 0,
+   "category": "noise_uniform",
+   "split": "calib",
+   "score": 0.1889,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_noise_gauss_1.png",
+   "label": 0,
+   "category": "noise_gaussian",
+   "split": "calib",
+   "score": 0.3196,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_gradient_1.png",
+   "label": 0,
+   "category": "graphic_gradient",
+   "split": "calib",
+   "score": 0.1709,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_solid_1.png",
+   "label": 0,
+   "category": "solid_color",
+   "split": "calib",
+   "score": 0.1543,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_noise_uniform_2.png",
+   "label": 0,
+   "category": "noise_uniform",
+   "split": "calib",
+   "score": 0.2239,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_noise_gauss_2.png",
+   "label": 0,
+   "category": "noise_gaussian",
+   "split": "calib",
+   "score": 0.2607,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_gradient_2.png",
+   "label": 0,
+   "category": "graphic_gradient",
+   "split": "calib",
+   "score": 0.24,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_solid_2.png",
+   "label": 0,
+   "category": "solid_color",
+   "split": "calib",
+   "score": 0.1162,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_noise_uniform_3.png",
+   "label": 0,
+   "category": "noise_uniform",
+   "split": "eval",
+   "score": 0.189,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_noise_gauss_3.png",
+   "label": 0,
+   "category": "noise_gaussian",
+   "split": "eval",
+   "score": 0.2954,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_gradient_3.png",
+   "label": 0,
+   "category": "graphic_gradient",
+   "split": "eval",
+   "score": 0.1582,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_solid_3.png",
+   "label": 0,
+   "category": "solid_color",
+   "split": "eval",
+   "score": 0.159,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_noise_uniform_4.png",
+   "label": 0,
+   "category": "noise_uniform",
+   "split": "eval",
+   "score": 0.1914,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_noise_gauss_4.png",
+   "label": 0,
+   "category": "noise_gaussian",
+   "split": "eval",
+   "score": 0.292,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_gradient_4.png",
+   "label": 0,
+   "category": "graphic_gradient",
+   "split": "eval",
+   "score": 0.2296,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_solid_4.png",
+   "label": 0,
+   "category": "solid_color",
+   "split": "eval",
+   "score": 0.2291,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_noise_uniform_5.png",
+   "label": 0,
+   "category": "noise_uniform",
+   "split": "eval",
+   "score": 0.1825,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_noise_gauss_5.png",
+   "label": 0,
+   "category": "noise_gaussian",
+   "split": "eval",
+   "score": 0.3041,
+   "outcome": "ambiguous"
+  },
+  {
+   "file": "neg_gradient_5.png",
+   "label": 0,
+   "category": "graphic_gradient",
+   "split": "eval",
+   "score": 0.1416,
+   "outcome": "reject"
+  },
+  {
+   "file": "neg_solid_5.png",
+   "label": 0,
+   "category": "solid_color",
+   "split": "eval",
+   "score": 0.1339,
+   "outcome": "reject"
+  }
+ ]
+}

@@ -113,7 +113,7 @@ Sample prediction illustrating high-fidelity shoreline extraction:
 - **Machine Learning & Core**: PyTorch 2.x, PyTorch Lightning, Segmentation Models PyTorch (SMP), Transformers (Hugging Face).
 - **Optimization & Runtime**: ONNX Runtime (CPU execution provider, Opset 18/14), onnxscript.
 - **Frontend Dashboard**: Streamlit, PIL, Matplotlib, NumPy, Pandas.
-- **Testing & Code Quality**: Pytest (136 unit, integration, model-registry, and input-validator tests).
+- **Testing & Code Quality**: Pytest (unit, integration, model-registry, input-gate acceptance and Streamlit AppTest UI tests; see `reports/input_validation/` for the latest recorded run).
 - **Containerization & CI**: Docker, Docker Compose, GitHub Actions.
 
 ---
@@ -134,12 +134,18 @@ cd GEOVISION_AI
 python3 -m venv venv
 source venv/bin/activate
 
-# 3. Install CPU PyTorch wheels and dependencies
+# 3a. Production runtime only (what Streamlit Cloud installs; no PyTorch)
 pip install --upgrade pip
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 
-# 4. Run the full automated test suite
+# 3b. Full research / export / test stack (CPU PyTorch)
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements-dev.txt
+
+# 4. Build the hash-verified ONNX serving artifacts from the verified checkpoints (needs 3b)
+PYTHONPATH=. python scripts/export_serving_artifacts.py
+
+# 5. Run the full automated test suite (needs 3b)
 PYTHONPATH=. pytest tests/ -v
 ```
 
@@ -151,9 +157,12 @@ PYTHONPATH=. pytest tests/ -v
 ```bash
 streamlit run app.py --server.port 8501
 ```
-Navigate to `http://localhost:8501` to upload satellite tiles, switch inference engines (PyTorch vs ONNX Runtime), toggle architectures, tune the decision threshold slider, and compare model outputs.
+Navigate to `http://localhost:8501` to upload satellite tiles (or use the bundled Sentinel-2 sample),
+tune the threshold (re-thresholds without re-running inference), and — when a reference mask is available — see IoU,
+Dice, precision, recall and the confusion counts for that image.
+Inference runs on ONNX Runtime via `src.serving`; every input first passes `src.utils.input_validator`.
 
-*(Note: The legacy FastAPI microservice architecture has been retired. All inference, cryptographic checkpoint verification, and geospatial safety gating are now executed directly in-process via `src.inference`, `src.utils.model_registry`, and `src.utils.input_validator`).*
+*(The legacy FastAPI microservice has been retired.)*
 
 ---
 
@@ -193,26 +202,69 @@ Model weights are saved as PyTorch state dictionaries (`.pth`). Checkpoint check
 | **DeepLabV3+** | Production | `deeplabv3_plus_best.pth` | 85.8 MB | `6c7c6dd4835d29be34b9eda03bdfca878914749a526c44cade99906cc1b1b827` |
 | **SegFormer** | Production | `segformer_best.pth` | 14.3 MB | `2c762a52a5aa5cafb6aecb698bf483257fd5279bce3f3af7368850ba9354e986` |
 
-### Multi-Engine Inference Support (8/8 Verified Combinations)
-The platform supports two verified, production inference engines across all four models:
+### Production Serving Runtime (`src/serving.py`)
+The deployed app serves **one model** — FPN-ResNet34 (Focal Tversky loss) — as a hash-verified ONNX graph on
+**ONNX Runtime (CPU)**, with one preprocessing pipeline (RGB/255, bilinear 256×256) and one documented operating
+threshold, **τ = 0.50**. There is no PyTorch in the serving process and no model switching.
 
-| Model Architecture | PyTorch (In-Process CPU) | ONNX Runtime (Accelerated CPU) | Parity Status (7 Test Tiles) |
-| :--- | :---: | :---: | :---: |
-| **FPN – ResNet34 (Champion)** | ✅ VERIFIED | ✅ VERIFIED | 100.0% Mask Agreement (Max \|Δp\|: 1.69e-5) |
-| **UNet++ – ResNet34** | ✅ VERIFIED | ✅ VERIFIED | 100.0% Mask Agreement (Max \|Δp\|: 3.18e-5) |
-| **DeepLabV3+ – ResNet34** | ✅ VERIFIED | ✅ VERIFIED | 100.0% Mask Agreement (Max \|Δp\|: 1.39e-5) |
-| **SegFormer – MiT-B0** | ✅ VERIFIED | ✅ VERIFIED | 100.0% Mask Agreement (Max \|Δp\|: 1.73e-6) |
+| Production model | Source checkpoint (SHA-256) | Served artifact (SHA-256) | Size |
+| :--- | :--- | :--- | :---: |
+| FPN – ResNet34 | `checkpoints/fpn_best.pth` (`d21fa18c…`) | `fpn.onnx` (`66f030a8…`) | 92.6 MB |
+| Input-gate screener | `smp-hub/resnet34.imagenet@7a57b34` | `domain_screener.int8.onnx` (`1dc9673e…`) | 21.5 MB |
 
-1. **PyTorch Engine (In-Process CPU/MPS)**: Evaluates loaded models using `torch.inference_mode()` with strict state dictionary loading and SHA-256 verification.
-2. **ONNX Runtime Engine (Accelerated CPU)**: Standalone Open Neural Network Exchange graph execution with full operator parity and CPU graph optimizations.
+Measured on the 54 tiles of test scene R2 at τ = 0.50 (reproduced exactly through the production path by
+`scripts/verify_serving_runtime.py` and `tests/test_serving.py`):
 
-### Scientific Safety & Input Validation Pipeline
-GeoVision AI implements a 6-state input verification engine (`src/utils/input_validator.py`):
-1. **Consumer Photograph Rejection**: Scans for smartphone/consumer camera EXIF metadata and detects extreme chromatic saturation ($>35\%$ of pixels with $S > 0.80$). Rejects floral/portrait/indoor photos with explicit UI safety alerts to prevent unscientific hydrological claims.
-2. **Two-Mode Area Quantification**:
-   - **Verified Geospatial Mode**: Reads embedded GeoTIFF tags (`ModelPixelScaleTag`) to calculate exact square kilometers based on physical coordinate bounds.
-   - **Nominal Approximation Mode**: Applies calibrated Sentinel-2 10m Ground Sample Distance assumption ($100.0\text{ m}^2/\text{pixel}$) accompanied by an explicit unreferenced approximation caveat.
-3. **Zero-Uninitialized Policy**: Strictly disallows inference with random, fallback, or unverified weights.
+| IoU | Dice | Precision | Recall | Pixel acc. | TP | FP | FN | TN | FPR | FNR |
+| :---: | :---: | :---: | :---: | :---: | ---: | ---: | ---: | ---: | :---: | :---: |
+| 0.4624 | 0.6323 | 0.7581 | 0.5424 | 0.9156 | 256,886 | 81,954 | 216,760 | 2,983,344 | 0.027 | 0.458 |
+
+R2 is a different region from the training scene (no shared pixels), but it is a **single scene** and was inspected
+during earlier development, so it is a diagnostic, not proof of geographic generalisation.
+
+- **Why this model.** In leak-free spatial validation (`research/`), no alternative architecture, loss or
+  augmentation beat this recipe consistently across folds. UNet and UNet++ improved boundary IoU (+0.02–0.03)
+  but not overall IoU, at 2–3× the latency for UNet++. Details: `research/reports/02_RESEARCH_RESULTS.md`.
+- **Parity.** The ONNX graph matches the PyTorch checkpoint on 108 genuine tiles (max |Δp| 3.0e-5; 1 differing
+  pixel in 7.1 M at τ 0.5). Median latency about 40 ms per 256×256 tile (Apple M4, 2 threads).
+- **Memory (measured, macOS arm64, production-only environment).** Peak RSS: app open 138 MB (no model loaded),
+  sample inference 307 MB, maximum 2048×2048 upload 566 MB (PNG) / 641 MB (16-bit GeoTIFF). Larger images are rejected.
+- **Artifacts.** `src/serving_artifacts.json` pins both files by SHA-256; they are resolved from
+  `build/serving_artifacts/` (built by `scripts/export_serving_artifacts.py`) or from the Hugging Face repo at a
+  pinned revision once uploaded. A file with the wrong hash is never loaded.
+- **Dependencies.** `requirements.txt` is the production runtime only (Streamlit, ONNX Runtime, NumPy, Pillow,
+  OpenCV-headless, tifffile, huggingface_hub, pandas). `requirements-dev.txt` adds PyTorch and the research and test
+  stack.
+
+### Input Validation Gate (`src/utils/input_validator.py`)
+Every upload is validated once before any model runs; both engines and both inference tabs go through
+`src.inference.segment_probabilities()`, which refuses any input that did not pass the gate.
+Three separate decisions are reported in separate fields:
+
+1. **File validity** (`src/utils/image_decoding.py`): real decoding by content (PNG / JPEG / TIFF incl. 16-bit,
+   float and multi-band GeoTIFF via `tifffile`), size / pixel / aspect-ratio limits, truncation and NaN checks.
+   Non-8-bit data is converted with an explicit, *labelled* reflectance assumption instead of being truncated.
+2. **Remote-sensing domain screening** (`src/utils/domain_screener.py`): logistic probe on frozen ImageNet
+   ResNet34 features (pinned, hash-verified weights), thresholds calibrated on a calibration split and measured
+   on a held-out split (`reports/input_validation/`). It is a statistical screen, not proof.
+3. **Geospatial metadata** (`src/utils/geotiff.py`): CRS type and units from the GeoKeyDirectory, transform from
+   pixel-scale/tiepoint or the transformation matrix. Projected CRSs need known units; geographic CRSs use
+   per-row spherical cell areas; nothing is assumed to be metres.
+
+| State | Meaning | Segmentation | Area |
+|---|---|---|---|
+| A | satellite-like + internally consistent georeferencing | yes | from the embedded transform |
+| B | satellite-like (or bundled sample), no usable georeferencing | yes | unavailable; optional, labelled *nominal 10 m approximation* |
+| C | ambiguous / screening unavailable / conflicting evidence | only after explicit user confirmation (recorded as confirmation, not verification) | as A/B |
+| D | screened as non-remote-sensing (photos, logos, documents, screenshots) or blank | blocked | — |
+| E | corrupt, unsupported, single-band, oversized, malformed | blocked | — |
+
+Measured on a 362-image labelled corpus (196 genuine satellite/aerial, 166 non-satellite):
+0 non-satellite images auto-accepted, 0 satellite images auto-rejected; 7 satellite and 22 non-satellite images
+fall in the ambiguous band. See `reports/input_validation/INPUT_VALIDATION_REPORT.md` for the confusion matrices,
+their limits, and the PyTorch/ONNX parity results.
+
+**Zero-Uninitialized Policy**: inference with random, fallback, or unverified weights is disallowed.
 
 ---
 
@@ -220,7 +272,9 @@ GeoVision AI implements a 6-state input verification engine (`src/utils/input_va
 
 1. **Geographic Distribution**: The benchmark dataset consists of regional Sentinel-2 optical scenes. Universal generalization is not claimed without regional fine-tuning across unseen geographic domains.
 2. **Optical Sensor Constraints**: Cloud cover, dense haze, and sun glint impede optical surface reflectance. Operational remote sensing in production typically pairs optical imagery with Synthetic Aperture Radar (SAR, Sentinel-1) or multi-spectral indices (MNDWI).
-3. **Physical Area Estimation**: The computed water surface area ($\text{km}^2$) uses nominal Sentinel-2 10m Ground Sample Distance ($100 \text{ m}^2/\text{pixel}$) unless input imagery contains embedded GeoTIFF pixel scale tags.
+3. **Physical Area Estimation**: Water area is only computed from embedded, internally consistent GeoTIFF georeferencing. For images without it, area is unavailable unless the user switches on the nominal 10 m approximation, which is labelled as an approximation and never as a measurement. Embedded tags are checked for consistency, not against ground truth.
+4. **Input radiometry**: The models were trained on dark 8-bit Sentinel-2 RGB exports from two source regions. Other sensors, contrast-stretched imagery (e.g. web-map screenshots) and 16-bit data converted with the assumed reflectance scaling are flagged and are less reliable.
+5. **Domain screening is statistical**: it was calibrated on a few hundred images and can misclassify unusual inputs; ambiguous inputs require explicit user confirmation.
 
 ---
 

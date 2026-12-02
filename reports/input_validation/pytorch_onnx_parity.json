@@ -1,0 +1,33 @@
+{
+ "n_tiles": 108,
+ "splits": [
+  "val",
+  "test"
+ ],
+ "threshold": 0.5,
+ "platform": "macOS-26.5.1-arm64-arm-64bit",
+ "torch": "2.14.1",
+ "onnxruntime": "1.30.0",
+ "models": {
+  "fpn": {
+   "prob_max_abs_diff": 2.92360782623291e-05,
+   "prob_mean_abs_diff": 7.383221761428509e-08,
+   "mask_agreement_at_0_5": 0.999999858714916,
+   "tiles_with_any_mask_disagreement": 1,
+   "median_latency_ms": {
+    "pytorch_reference": 38.35,
+    "onnxruntime_served": 52.31
+   }
+  },
+  "unet_plusplus": {
+   "prob_max_abs_diff": 7.522106170654297e-05,
+   "prob_mean_abs_diff": 6.481812720202404e-08,
+   "mask_agreement_at_0_5": 1.0,
+   "tiles_with_any_mask_disagreement": 0,
+   "median_latency_ms": {
+    "pytorch_reference": 128.83,
+    "onnxruntime_served": 135.39
+   }
+  }
+ }
+}

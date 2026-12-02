@@ -1,0 +1,56 @@
+{
+ "version": "serving-v2-single-model",
+ "hub": {
+  "repo": "safalya06/geovision-water-segmentation-models",
+  "path_prefix": "serving/v1/",
+  "revision": null,
+  "note": "revision is pinned after the artifacts are uploaded (requires owner approval)"
+ },
+ "artifacts": {
+  "fpn": {
+   "file": "fpn.onnx",
+   "sha256": "66f030a847837c466b924ed4a5f8a2bf0c76e89b6051f1bc097e7e35f378e781",
+   "bytes": 92636139,
+   "input": "float32 (N,3,256,256), RGB/255",
+   "output": "logits (N,1,256,256)",
+   "provenance": "fpn_best.pth sha256 d21fa18c36beabdb0b139364d347a6e97c1cc00e83e9ba92630e9a7795119eb1",
+   "parity_vs_pytorch": {
+    "prob_max_abs_diff": 2.957159945843335e-05,
+    "mask_agreement_at_0_5": 0.999999858714916
+   },
+   "purpose": "the single production segmentation model (FPN-ResNet34, test-scene micro IoU 0.4624 at tau 0.5)"
+  },
+  "domain_screener": {
+   "file": "domain_screener.int8.onnx",
+   "sha256": "1dc9673e49a7b7e9c5a08fdda688246fa2c10448e3d7bc450ce736629b22c416",
+   "bytes": 21500338,
+   "input": "float32 (N,3,224,224) ImageNet-normalised",
+   "output": "L2-normalised features (N,1280)",
+   "provenance": "smp-hub/resnet34.imagenet@7a57b34f723329ff020b3f8bc41771163c519d0c (model.safetensors sha256 6549ccd46a2d20a0a74fca866cfc5c6f9b3672d468b0a92aa94a58545a61103e)",
+   "parity_vs_pytorch": {
+    "feature_max_abs_diff_int8_vs_fp32": 0.14263632893562317,
+    "note": "probe is refitted on the int8 features (scripts/calibrate_domain_screener.py)"
+   },
+   "quantization": "int8 static QDQ, per-channel weights, 200 calibration images (screening corpus calib split)",
+   "purpose": "input gate: satellite-vs-non-satellite feature extractor (no segmentation)"
+  }
+ },
+ "models": {
+  "fpn": {
+   "artifact": "fpn",
+   "display_name": "FPN \u2013 ResNet34",
+   "default_threshold": 0.5,
+   "test_metrics_tau_0_5": {
+    "micro_iou": 0.4624,
+    "micro_dice": 0.6323,
+    "precision": 0.7581,
+    "recall": 0.5424,
+    "pixel_accuracy": 0.9156
+   },
+   "threshold": 0.5,
+   "threshold_note": "0.5 is the documented operating point; the research spatial-validation sweeps (research/experiments) showed fold-optimal thresholds ranging from 0.2 to 0.8, so no single validated alternative was adopted."
+  }
+ },
+ "metrics_note": "Reported benchmark (reports/benchmark-results.csv), re-verified by scripts/verify_serving_runtime.py; 54 test tiles from ONE scene (R2): diagnostic, not a generalisation estimate.",
+ "total_artifact_bytes": 114136477
+}

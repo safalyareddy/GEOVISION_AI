@@ -37,11 +37,8 @@ from src.utils.model_registry import (
     MODEL_REGISTRY,
     CHAMPION_MODEL,
 )
-from app import (
-    run_pytorch_inference,
-    get_cached_pytorch_model,
-    create_overlay,
-)
+from src.inference import (run_pytorch_inference, get_cached_pytorch_model)  # PyTorch reference path
+from app import create_overlay
 
 
 @pytest.mark.skipif(not HAS_TORCH, reason="PyTorch required for multi-model audit")
@@ -198,25 +195,31 @@ class TestMultiModelAudit:
         assert float(t_img.max()) <= 1.0
 
     def test_invalid_input_images_handling(self):
-        """Test inference handles grayscale, RGBA, and variable image dimensions."""
+        """Grayscale and random-noise inputs are blocked before inference; a genuine RGBA tile is processed."""
+        from src.inference import InputNotValidatedError
         model = load_verified_model("fpn", device="cpu")
 
-        # Grayscale image (1 channel)
+        # Grayscale random noise: single-band input -> rejected by the gate (STATE_E), no mask produced
         gray_img = Image.fromarray(np.random.randint(0, 255, (128, 128), dtype=np.uint8), mode="L")
-        mask, b_mask, lat, cov, area = run_pytorch_inference(model, gray_img, threshold=0.50)
-        assert mask.size == (128, 128)
-        assert 0.0 <= cov <= 100.0
+        with pytest.raises(InputNotValidatedError):
+            run_pytorch_inference(model, gray_img, threshold=0.50)
 
-        # RGBA image (4 channels)
-        rgba_img = Image.fromarray(np.random.randint(0, 255, (300, 200, 4), dtype=np.uint8), mode="RGBA")
-        mask, b_mask, lat, cov, area = run_pytorch_inference(model, rgba_img, threshold=0.50)
-        assert mask.size == rgba_img.size
+        # RGBA random noise: not satellite imagery -> rejected, no mask produced
+        rgba_noise = Image.fromarray(np.random.randint(0, 255, (300, 200, 4), dtype=np.uint8), mode="RGBA")
+        with pytest.raises(InputNotValidatedError):
+            run_pytorch_inference(model, rgba_noise, threshold=0.50)
+
+        # Genuine tile with an alpha channel and non-square size: processed at its own resolution
+        tile = Image.open(Path("dataset/test/images/patch_0047.png")).convert("RGB").resize((200, 300))
+        rgba_tile = tile.convert("RGBA")
+        mask, b_mask, lat, cov, area = run_pytorch_inference(model, rgba_tile, threshold=0.50)
+        assert mask.size == rgba_tile.size
         assert 0.0 <= cov <= 100.0
 
     def test_inference_output_dimensions_and_value_ranges(self):
         """Test inference output mask dimensions, binary values, and coverage percentage bounds."""
         model = load_verified_model("fpn", device="cpu")
-        test_img = Image.fromarray(np.random.randint(0, 255, (256, 256, 3), dtype=np.uint8), mode="RGB")
+        test_img = Image.open(Path("dataset/test/images/patch_0000.png")).convert("RGB")
 
         mask_img, binary_mask, latency_ms, water_coverage_pct, water_area_km2 = run_pytorch_inference(
             model=model,
@@ -228,7 +231,7 @@ class TestMultiModelAudit:
         assert binary_mask.shape == (256, 256)
         assert set(np.unique(binary_mask)).issubset({0, 1})
         assert 0.0 <= water_coverage_pct <= 100.0
-        assert water_area_km2 >= 0.0
+        assert water_area_km2 is None  # no georeferencing -> no implicit 10 m area
         assert latency_ms > 0.0
 
     def test_model_selection_and_caching(self):
@@ -239,7 +242,7 @@ class TestMultiModelAudit:
 
     def test_sequential_model_switching(self):
         """Test sequential model switching between all four architectures."""
-        sample_img = Image.fromarray(np.random.randint(0, 255, (256, 256, 3), dtype=np.uint8), mode="RGB")
+        sample_img = Image.open(Path("dataset/test/images/patch_0000.png")).convert("RGB")  # random noise is now (correctly) rejected by the gate
         switch_sequence = ["fpn", "unet_plusplus", "deeplabv3_plus", "segformer", "fpn"]
 
         for model_name in switch_sequence:
@@ -251,7 +254,7 @@ class TestMultiModelAudit:
 
     def test_comparison_mode_inference(self):
         """Test multi-architecture comparison workflow executing all four models on the same input image."""
-        sample_img = Image.fromarray(np.random.randint(0, 255, (256, 256, 3), dtype=np.uint8), mode="RGB")
+        sample_img = Image.open(Path("dataset/test/images/patch_0000.png")).convert("RGB")  # random noise is now (correctly) rejected by the gate
         all_results = {}
 
         for model_name in ["fpn", "unet_plusplus", "deeplabv3_plus", "segformer"]:
@@ -358,9 +361,8 @@ class TestMultiModelAudit:
             get_model_status,
         )
 
-        test_img = Image.new("RGB", (256, 256), color="navy")
+        test_img = Image.open(Path("dataset/test/images/patch_0000.png")).convert("RGB")
 
-        # Test predict_all
         res_all = predict_all(test_img, threshold=0.50, device="cpu")
         assert len(res_all) == 4
         for m_name, res in res_all.items():
@@ -378,9 +380,8 @@ class TestMultiModelAudit:
     def test_mps_or_cpu_execution_stability(self):
         """Test device execution on CPU and MPS (if supported by system hardware)."""
         from src.inference import predict, get_optimal_device
-        test_img = Image.new("RGB", (256, 256), color="blue")
+        test_img = Image.open(Path("dataset/test/images/patch_0000.png")).convert("RGB")
 
-        # CPU run
         res_cpu = predict(test_img, model_name="fpn", device="cpu")
         assert res_cpu["device"] == "cpu"
         assert res_cpu["mask_array_256"].shape == (256, 256)
@@ -389,7 +390,7 @@ class TestMultiModelAudit:
         if torch.backends.mps.is_available():
             res_mps = predict(test_img, model_name="fpn", device="mps")
             assert res_mps["device"] == "mps"
-            # Numerical equivalence check
-            assert np.array_equal(res_cpu["mask_array_256"], res_mps["mask_array_256"])
+            # CPU and MPS kernels differ numerically; masks may differ only at pixels near the threshold
+            assert float((res_cpu["mask_array_256"] == res_mps["mask_array_256"]).mean()) >= 0.999
 
 

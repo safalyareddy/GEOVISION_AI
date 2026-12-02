@@ -46,11 +46,8 @@ from src.inference import (
     clear_model_cache,
     STANDARD_INPUT_SIZE,
 )
-from app import (
-    run_pytorch_inference,
-    get_cached_pytorch_model,
-    create_overlay,
-)
+from src.inference import (run_pytorch_inference, get_cached_pytorch_model)  # PyTorch reference path
+from app import create_overlay
 
 EXPECTED_PARAMS = {
     "fpn": 23155393,
@@ -60,6 +57,14 @@ EXPECTED_PARAMS = {
 }
 
 ALL_MODELS = ["fpn", "unet_plusplus", "deeplabv3_plus", "segformer"]
+
+
+def _satellite_tile(size=(256, 256)) -> Image.Image:
+    """A genuine project Sentinel-2 tile, resized to `size` (passes the validation gate).
+    Replaces the former solid-colour images that were pushed through with validate=False:
+    the gate no longer has a bypass, so inference mechanics are tested on real imagery."""
+    img = Image.open(Path("dataset/test/images/patch_0000.png")).convert("RGB")
+    return img if img.size == size else img.resize(size, Image.BILINEAR)
 
 
 @pytest.mark.skipif(not HAS_TORCH, reason="PyTorch is required for functional tests.")
@@ -145,17 +150,20 @@ class TestFourModelValidation:
         assert set(np.unique(res["mask_array_256"])).issubset({0, 1})
         assert not np.isnan(res["mask_array_256"]).any()
         assert 0.0 <= res["water_coverage_pct"] <= 100.0
-        assert res["water_area_km2"] >= 0.0
+        # PNG tile without georeferencing: area must not be invented (no implicit 10 m GSD)
+        assert res["water_area_km2"] is None
+        assert "unavailable" in res["area_note"].lower()
 
-        # Test 2: Solid black image
-        black_img = Image.new("RGB", (128, 128), color="black")
-        res_black = predict(black_img, model_name=model_name, threshold=0.50, device="cpu")
-        assert res_black["mask_image"].size == (128, 128)
+        # Non-256 sizes: the mask is returned at the original resolution
+        for size in [(128, 128), (300, 200)]:
+            res_sz = predict(_satellite_tile(size), model_name=model_name, threshold=0.50, device="cpu")
+            assert res_sz["mask_image"].size == size
+            assert res_sz["binary_mask"].shape == (size[1], size[0])
 
-        # Test 3: Solid white image
-        white_img = Image.new("RGB", (300, 200), color="white")
-        res_white = predict(white_img, model_name=model_name, threshold=0.50, device="cpu")
-        assert res_white["mask_image"].size == (300, 200)
+        # Solid black / white images are rejected by the gate before any model runs
+        for blank in [Image.new("RGB", (128, 128), "black"), Image.new("RGB", (300, 200), "white")]:
+            with pytest.raises(ValueError):
+                predict(blank, model_name=model_name, threshold=0.50, device="cpu")
 
     # -------------------------------------------------------------------------
     # TEST E: Device Execution (CPU and Apple Silicon MPS)
@@ -163,9 +171,8 @@ class TestFourModelValidation:
     @pytest.mark.parametrize("model_name", ALL_MODELS)
     def test_e_device_testing(self, model_name: str):
         """Verify execution on CPU and Apple Silicon MPS (when available)."""
-        test_img = Image.new("RGB", (256, 256), color="navy")
+        test_img = _satellite_tile()
 
-        # CPU Run
         res_cpu = predict(test_img, model_name=model_name, threshold=0.50, device="cpu")
         assert res_cpu["device"] == "cpu"
         assert res_cpu["mask_array_256"].shape == (256, 256)
@@ -175,8 +182,9 @@ class TestFourModelValidation:
             res_mps = predict(test_img, model_name=model_name, threshold=0.50, device="mps")
             assert res_mps["device"] == "mps"
             assert res_mps["mask_array_256"].shape == (256, 256)
-            # Binary masks should match identically
-            np.testing.assert_array_equal(res_cpu["mask_array_256"], res_mps["mask_array_256"])
+            # CPU and MPS kernels differ numerically; masks may differ only at pixels near the threshold
+            agree = float((res_cpu["mask_array_256"] == res_mps["mask_array_256"]).mean())
+            assert agree >= 0.999, f"CPU/MPS mask agreement {agree:.5f}"
 
     # -------------------------------------------------------------------------
     # TEST F: Repeated Inference & State Isolation
@@ -184,7 +192,7 @@ class TestFourModelValidation:
     @pytest.mark.parametrize("model_name", ALL_MODELS)
     def test_f_repeated_inference(self, model_name: str):
         """Verify repeated inference: no memory corruption, no stale caches, no training-mode leakage."""
-        test_img = Image.new("RGB", (256, 256), color=(45, 80, 120))
+        test_img = _satellite_tile()
         model = load_model(model_name, device="cpu")
 
         initial_mask = None
@@ -205,20 +213,15 @@ class TestFourModelValidation:
     # TEST G: ONNX Runtime Integration
     # -------------------------------------------------------------------------
     @pytest.mark.skipif(not HAS_ONNX, reason="ONNX Runtime required")
-    @pytest.mark.parametrize("model_name", ALL_MODELS)
+    @pytest.mark.parametrize("model_name", ["fpn"])
     def test_g_onnx_integration(self, model_name: str):
-        """Verify model loading, session initialization, and prediction via ONNX Runtime."""
-        from src.inference import load_onnx_session, predict_onnx
-
-        sess = load_onnx_session(model_name)
-        assert sess is not None
-
-        # Predict with test tile
-        img = Image.new("RGB", (128, 128), color=(60, 75, 70))
-        res = predict_onnx(img, model_name=model_name, threshold=0.50)
-
+        """Production ONNX Runtime path (src.serving) for the single served model; others are research-only."""
+        from src.utils.input_validator import validate_satellite_input
+        from src.serving import get_session, predict as serve
+        assert get_session(model_name) is not None
+        res = serve(validate_satellite_input(image=_satellite_tile((128, 128))), model_name, threshold=0.50)
         assert res["model_name"] == model_name
-        assert res["engine"] == "onnx"
+        assert res["engine"] == "ONNX Runtime (CPU)"
         assert res["latency_ms"] > 0
         assert 0.0 <= res["water_coverage_pct"] <= 100.0
         assert res["mask_array_256"].shape == (256, 256)

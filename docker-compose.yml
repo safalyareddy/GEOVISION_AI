@@ -8,6 +8,9 @@ services:
     ports:
       - "7860:7860"
     volumes:
-      - ./checkpoints:/app/checkpoints:ro
+      # Optional: serve locally built, hash-verified ONNX artifacts (scripts/export_serving_artifacts.py)
+      # instead of downloading them from the pinned Hugging Face revision. No PyTorch checkpoints are used.
+      - ./build/serving_artifacts:/app/serving_artifacts:ro
     environment:
       - PORT=7860
+      - GEOVISION_ARTIFACT_DIR=/app/serving_artifacts

@@ -1,0 +1,142 @@
+{
+ "protocol": "gate -> model_input (RGB/255, bilinear 256) -> sigmoid >= 0.5; micro = pooled pixels; macro = per-tile mean over tiles with TP+FP+FN>0",
+ "threads": 2,
+ "models": {
+  "fpn": {
+   "checkpoint": "fpn_best.pth",
+   "sha256": "d21fa18c36beabdb0b139364d347a6e97c1cc00e83e9ba92630e9a7795119eb1",
+   "checkpoint_mb": 92.8,
+   "params": 23155393,
+   "test": {
+    "TP": 256886,
+    "FP": 81953,
+    "FN": 216760,
+    "TN": 2983345,
+    "micro_iou": 0.4623586435540741,
+    "micro_dice": 0.6323464433189536,
+    "precision": 0.7581358698378876,
+    "recall": 0.5423586391524472,
+    "pixel_accuracy": 0.9155926174587674,
+    "macro_dice": 0.45800410225671656,
+    "macro_iou": 0.332758449938729,
+    "median_latency_ms_torch_cpu": 28.95927098870743
+   },
+   "val": {
+    "TP": 152110,
+    "FP": 92127,
+    "FN": 42713,
+    "TN": 3251994,
+    "micro_iou": 0.5300923505837254,
+    "micro_dice": 0.6928893545301326,
+    "precision": 0.6227967097532315,
+    "recall": 0.7807599718719043,
+    "pixel_accuracy": 0.9618982385706019,
+    "macro_dice": 0.4827227143709549,
+    "macro_iou": 0.35171773134501194,
+    "median_latency_ms_torch_cpu": 28.889145993161947
+   }
+  },
+  "unet_plusplus": {
+   "checkpoint": "unet_plusplus_best.pth",
+   "sha256": "497e246ef79d87f3b2255cc119e7ab8bd0045d48caf3d4710e9f6738e56c4548",
+   "checkpoint_mb": 104.5,
+   "params": 26078609,
+   "test": {
+    "TP": 188256,
+    "FP": 45992,
+    "FN": 285390,
+    "TN": 3019306,
+    "micro_iou": 0.36228297391645725,
+    "micro_dice": 0.5318762413581695,
+    "precision": 0.8036610771490045,
+    "recall": 0.39746139521921436,
+    "pixel_accuracy": 0.9063613326461227,
+    "macro_dice": 0.38718643195721697,
+    "macro_iou": 0.27180594127005875,
+    "median_latency_ms_torch_cpu": 93.81560448673554
+   },
+   "val": {
+    "TP": 151378,
+    "FP": 64542,
+    "FN": 43445,
+    "TN": 3279579,
+    "micro_iou": 0.5836485262082394,
+    "micro_dice": 0.7370935110275768,
+    "precision": 0.7010837347165617,
+    "recall": 0.7770027152851563,
+    "pixel_accuracy": 0.9694860952871817,
+    "macro_dice": 0.5588028860841595,
+    "macro_iou": 0.41981998517267266,
+    "median_latency_ms_torch_cpu": 93.87681249063462
+   }
+  },
+  "deeplabv3_plus": {
+   "checkpoint": "deeplabv3_plus_best.pth",
+   "sha256": "6c7c6dd4835d29be34b9eda03bdfca878914749a526c44cade99906cc1b1b827",
+   "checkpoint_mb": 89.9,
+   "params": 22437457,
+   "test": {
+    "TP": 175500,
+    "FP": 47872,
+    "FN": 298146,
+    "TN": 3017426,
+    "micro_iou": 0.33651762738774116,
+    "micro_dice": 0.5035737957986738,
+    "precision": 0.7856848665007252,
+    "recall": 0.37052988941107917,
+    "pixel_accuracy": 0.9022256356698496,
+    "macro_dice": 0.36355976987658395,
+    "macro_iou": 0.2541914184389611,
+    "median_latency_ms_torch_cpu": 38.30114549782593
+   },
+   "val": {
+    "TP": 164957,
+    "FP": 116030,
+    "FN": 29866,
+    "TN": 3228091,
+    "micro_iou": 0.5306591861748158,
+    "micro_dice": 0.6933734053508753,
+    "precision": 0.587062746675113,
+    "recall": 0.846701878115007,
+    "pixel_accuracy": 0.9587741427951388,
+    "macro_dice": 0.46669227305583316,
+    "macro_iou": 0.3391060415429636,
+    "median_latency_ms_torch_cpu": 38.410041510360315
+   }
+  },
+  "segformer": {
+   "checkpoint": "segformer_best.pth",
+   "sha256": "2c762a52a5aa5cafb6aecb698bf483257fd5279bce3f3af7368850ba9354e986",
+   "checkpoint_mb": 14.9,
+   "params": 3714401,
+   "test": {
+    "TP": 155142,
+    "FP": 140321,
+    "FN": 318504,
+    "TN": 2924977,
+    "micro_iou": 0.2526878480439502,
+    "micro_dice": 0.40343306345394475,
+    "precision": 0.5250809746059575,
+    "recall": 0.32754842223939395,
+    "pixel_accuracy": 0.8703497427481192,
+    "macro_dice": 0.3413787474502712,
+    "macro_iou": 0.2275052463426518,
+    "median_latency_ms_torch_cpu": 44.491896507679485
+   },
+   "val": {
+    "TP": 75347,
+    "FP": 577842,
+    "FN": 119476,
+    "TN": 2766279,
+    "micro_iou": 0.0975157409744197,
+    "micro_dice": 0.17770267401876388,
+    "precision": 0.11535252430766593,
+    "recall": 0.3867459180897533,
+    "pixel_accuracy": 0.8029587357132523,
+    "macro_dice": 0.15580639754461842,
+    "macro_iou": 0.09189728175357825,
+    "median_latency_ms_torch_cpu": 45.06158299045637
+   }
+  }
+ }
+}

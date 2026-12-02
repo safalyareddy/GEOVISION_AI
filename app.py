@@ -1,17 +1,22 @@
 """
-GeoVision AI — Satellite Water Body Segmentation Platform
-Interactive Streamlit Web Dashboard (Cloud & Local Dual-Mode)
+GeoVision AI — Satellite Water Body Segmentation (Streamlit app).
+
+Production runtime: ONNX Runtime only (no PyTorch in this process), two models:
+FPN-ResNet34 (champion) and UNet++-ResNet34, the two best performers in the project benchmark.
+
+Every input passes src/utils/input_validator.validate_satellite_input() once per content hash.
+All inference goes through src/serving.segment_probabilities(), which refuses inputs that did not
+pass the gate. Probabilities are cached per (input, model); the threshold slider only re-thresholds.
 """
 
 import io
 import os
-import time
-import base64
 from pathlib import Path
-from typing import Optional, Tuple, Any, Dict
-from PIL import Image
+from typing import Optional, Tuple
+
 import numpy as np
 import pandas as pd
+from PIL import Image
 
 try:
     import streamlit as st
@@ -19,743 +24,371 @@ try:
 except ImportError:
     HAS_STREAMLIT = False
 
-try:
-    import torch
-    import torchvision.transforms as T
-    HAS_TORCH = True
-except ImportError:
-    HAS_TORCH = False
-
-try:
-    import onnxruntime as ort
-    HAS_ONNX = True
-except ImportError:
-    HAS_ONNX = False
-
-from src.models import SUPPORTED_MODELS
-from src.utils.model_registry import (
-    load_verified_model,
-    is_model_available,
-    is_model_obtainable,
-    get_model_status_summary,
-    compute_file_sha256,
-    resolve_checkpoint_path,
-    CHAMPION_MODEL,
-    MODEL_REGISTRY,
-    DEFAULT_HF_REPO,
-    DEFAULT_HF_REVISION,
-)
 from src.utils.input_validator import (
-    classify_input_image,
+    validate_satellite_input,
     calculate_water_area_km2,
-    InputClassification,
+    ValidationResult,
+    ValidationState,
+    DomainStatus,
+    REJECTION_MESSAGE,
 )
+from src.utils.artifacts import ArtifactError, manifest
+from src.serving import (
+    ENGINE_NAME,
+    InputNotValidatedError,
+    get_session,
+    segment_probabilities,
+    served_models,
+    threshold_to_masks,
+)
+
+APP_ROOT = Path(__file__).resolve().parent
+SAMPLE_IMAGE = APP_ROOT / "assets" / "demo" / "patch_0047.png"
+SAMPLE_MASK = APP_ROOT / "assets" / "demo" / "patch_0047_mask.png"
+CHAMPION = "fpn"
+
 
 def get_current_git_commit() -> str:
-    """Retrieve current commit SHA, supporting local git and deployment environments."""
+    """Commit SHA from the environment or local git; 'unknown' when neither is available."""
     for env_k in ("GEOVISION_COMMIT_SHA", "GIT_COMMIT_SHA", "COMMIT_SHA"):
         val = os.getenv(env_k)
         if val and val.strip():
             return val.strip()[:7]
     try:
         import subprocess
-        res = subprocess.run(
-            ["git", "rev-parse", "--short", "HEAD"],
-            capture_output=True,
-            text=True,
-            timeout=2,
-            cwd=str(Path(__file__).resolve().parent)
-        )
+        res = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
+                             timeout=2, cwd=str(APP_ROOT))
         if res.returncode == 0 and res.stdout.strip():
             return res.stdout.strip()
     except Exception:
         pass
-    try:
-        git_dir = Path(__file__).resolve().parent / ".git"
-        if git_dir.exists():
-            head_file = git_dir / "HEAD"
-            if head_file.exists():
-                ref = head_file.read_text().strip()
-                if ref.startswith("ref: "):
-                    ref_path = git_dir / ref[5:]
-                    if ref_path.exists():
-                        return ref_path.read_text().strip()[:7]
-                elif len(ref) >= 7:
-                    return ref[:7]
-    except Exception:
-        pass
-    return "d6075ae"
-
-# Page Configuration
-if HAS_STREAMLIT:
-    st.set_page_config(
-        page_title="GeoVision AI — Water Body Segmentation",
-        page_icon="🌊",
-        layout="wide",
-        initial_sidebar_state="expanded"
-    )
-
-def get_safe_model_meta(status_map: Dict[str, Any], model_key: str) -> Dict[str, Any]:
-    """Safely extract metadata from status_map, guaranteeing non-empty strings and preventing KeyErrors."""
-    if model_key in status_map and isinstance(status_map[model_key], dict):
-        entry = status_map[model_key]
-        return {
-            "display_name": entry.get("display_name") or SUPPORTED_MODELS.get(model_key, model_key.replace("_", " ").title()),
-            "status_label": entry.get("status_label") or "Unavailable",
-            "support_note": entry.get("support_note") or "Standard configuration",
-            "available": bool(entry.get("available", False)),
-            "is_loaded": bool(entry.get("is_loaded", False)),
-            "is_champion": bool(entry.get("is_champion", (model_key == CHAMPION_MODEL))),
-        }
-    return {
-        "display_name": SUPPORTED_MODELS.get(model_key, model_key.replace("_", " ").title()),
-        "status_label": "Unavailable",
-        "support_note": "Model not found in registry summary.",
-        "available": False,
-        "is_loaded": False,
-        "is_champion": (model_key == CHAMPION_MODEL),
-    }
+    return "unknown"
 
 
 # -----------------------------------------------------------------------------
-# PyTorch Model Caching (Safe Deserialization & Cryptographic Integrity)
+# Pure helpers (unit-tested without a browser)
 # -----------------------------------------------------------------------------
-@st.cache_resource(show_spinner=False) if HAS_STREAMLIT else (lambda f: f)
-def get_cached_pytorch_model(model_name: str) -> Any:
-    """
-    Download (if needed), cryptographically verify, strictly deserialize,
-    and cache the PyTorch model artifact. Strictly rejects uninitialized weights.
-    """
-    return load_verified_model(model_name=model_name, device="cpu")
+def resolve_input_source(use_sample: bool, uploaded_name: Optional[str], uploaded_bytes: Optional[bytes],
+                         sample_path: Path = SAMPLE_IMAGE) -> Tuple[Optional[bytes], Optional[str], str]:
+    """(raw_bytes, filename, source) with source in {"sample", "upload", "none", "sample_missing"}.
+    The sample checkbox wins when ticked; otherwise the current upload is used. Nothing is reused
+    from a previous run."""
+    if use_sample:
+        if sample_path.exists():
+            return sample_path.read_bytes(), sample_path.name, "sample"
+        return None, None, "sample_missing"
+    if uploaded_bytes:
+        return uploaded_bytes, uploaded_name, "upload"
+    return None, None, "none"
 
 
-def run_pytorch_inference(
-    model: Any,
-    image: Image.Image,
-    threshold: float
-) -> Tuple[Image.Image, np.ndarray, float, float, float]:
-    """
-    Execute genuine PyTorch inference using standard preprocessing,
-    torch.inference_mode(), sigmoid activation, and decision thresholding.
-
-    Returns:
-        (mask_img, binary_mask, latency_ms, water_coverage_pct, water_area_km2)
-    """
-    orig_w, orig_h = image.size
-
-    # Standard Preprocessing: Resize to nominal 256x256, normalize to [0.0, 1.0] float32 tensor
-    transform = T.Compose([
-        T.Resize((256, 256)),
-        T.ToTensor(),
-    ])
-    t_img = transform(image.convert("RGB")).unsqueeze(0)
-
-    start_time = time.perf_counter()
-    with torch.inference_mode():
-        out = model(t_img)
-        if isinstance(out, dict):
-            logits = out.get("out", out.get("logits"))
-        elif hasattr(out, "logits"):
-            logits = out.logits
-        else:
-            logits = out
-        probs = torch.sigmoid(logits).squeeze().cpu().numpy()
-    latency_ms = (time.perf_counter() - start_time) * 1000.0
-
-    # Decision thresholding
-    binary_mask = (probs >= threshold).astype(np.uint8)
-    water_pixels = int(np.sum(binary_mask))
-    total_pixels = int(binary_mask.size)
-    water_coverage_pct = float((water_pixels / total_pixels) * 100.0)
-
-    # Nominal area estimation (Sentinel-2 10m GSD -> 100 m^2/pixel)
-    water_area_m2 = float(water_pixels * 100.0)
-    water_area_km2 = float(water_area_m2 / 1e6)
-
-    # Resize binary mask back to original input dimensions
-    mask_img = Image.fromarray(binary_mask * 255, mode="L").resize((orig_w, orig_h), Image.NEAREST)
-
-    return mask_img, binary_mask, latency_ms, water_coverage_pct, water_area_km2
+def mask_metrics(pred: np.ndarray, ref: np.ndarray) -> dict:
+    """Water-class confusion counts and metrics for boolean masks of equal shape (undefined -> None)."""
+    tp = int((pred & ref).sum()); fp = int((pred & ~ref).sum()); fn = int((~pred & ref).sum()); tn = int(pred.size - tp - fp - fn)
+    d = lambda a, b: a / b if b else None
+    return {"tp": tp, "fp": fp, "fn": fn, "tn": tn, "iou": d(tp, tp + fp + fn), "dice": d(2 * tp, 2 * tp + fp + fn),
+            "precision": d(tp, tp + fp), "recall": d(tp, tp + fn), "pixel_accuracy": d(tp + tn, pred.size)}
 
 
-@st.cache_resource(show_spinner=False) if HAS_STREAMLIT else (lambda f: f)
-def get_cached_onnx_session(model_name: str) -> Any:
-    """Load or export optimized ONNX runtime session for given model."""
-    if not HAS_ONNX:
-        raise RuntimeError("ONNX Runtime is not installed. Please install 'onnxruntime'.")
-    onnx_path = Path("checkpoints/onnx") / f"{model_name}.onnx"
-    if not onnx_path.exists():
-        # Export on-the-fly from verified PyTorch checkpoint
-        onnx_path.parent.mkdir(parents=True, exist_ok=True)
-        pt_model = get_cached_pytorch_model(model_name)
-        pt_model.eval()
-        dummy = torch.randn(1, 3, 256, 256, dtype=torch.float32)
-
-        # Primary export: Standard PyTorch ONNX export with opset 18
-        export_success = False
-        primary_err = None
-        try:
-            torch.onnx.export(
-                pt_model,
-                dummy,
-                str(onnx_path),
-                input_names=["input"],
-                output_names=["output"],
-                opset_version=18,
-                dynamic_axes={"input": {0: "batch"}, "output": {0: "batch"}},
-            )
-            export_success = True
-        except Exception as e_prim:
-            primary_err = e_prim
-
-        # Fallback export: Legacy TorchScript exporter with dynamo=False (zero dependency on onnxscript)
-        if not export_success:
-            try:
-                import warnings
-                with warnings.catch_warnings():
-                    warnings.simplefilter("ignore")
-                    torch.onnx.export(
-                        pt_model,
-                        dummy,
-                        str(onnx_path),
-                        input_names=["input"],
-                        output_names=["output"],
-                        opset_version=14,
-                        dynamo=False,
-                        dynamic_axes={"input": {0: "batch"}, "output": {0: "batch"}},
-                    )
-                export_success = True
-            except Exception as e_fall:
-                raise RuntimeError(
-                    f"Failed to export {model_name} to ONNX. Primary error: {primary_err}. Fallback error: {e_fall}"
-                )
-
-    sess_opts = ort.SessionOptions()
-    sess_opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-    return ort.InferenceSession(str(onnx_path), sess_opts, providers=["CPUExecutionProvider"])
-
-
-def run_onnx_inference(
-    session: Any,
-    image: Image.Image,
-    threshold: float
-) -> Tuple[Image.Image, np.ndarray, float, float, float]:
-    """Execute prediction using optimized ONNX Runtime execution engine."""
-    orig_w, orig_h = image.size
-    transform = T.Compose([
-        T.Resize((256, 256)),
-        T.ToTensor(),
-    ])
-    t_img = transform(image.convert("RGB")).unsqueeze(0).numpy()
-
-    start_time = time.perf_counter()
-    input_name = session.get_inputs()[0].name
-    outputs = session.run(None, {input_name: t_img})
-    raw_out = outputs[0]
-    probs = 1.0 / (1.0 + np.exp(-raw_out))
-    probs = np.squeeze(probs)
-    latency_ms = (time.perf_counter() - start_time) * 1000.0
-
-    binary_mask = (probs >= threshold).astype(np.uint8)
-    water_pixels = int(np.sum(binary_mask))
-    total_pixels = int(binary_mask.size)
-    water_coverage_pct = float((water_pixels / total_pixels) * 100.0)
-    water_area_m2 = float(water_pixels * 100.0)
-    water_area_km2 = float(water_area_m2 / 1e6)
-
-    mask_img = Image.fromarray(binary_mask * 255, mode="L").resize((orig_w, orig_h), Image.NEAREST)
-    return mask_img, binary_mask, latency_ms, water_coverage_pct, water_area_km2
+def fmt(x) -> str:
+    return "undefined" if x is None else f"{x:.4f}"
 
 
 def create_overlay(image: Image.Image, mask_img: Image.Image) -> Image.Image:
-    """Create cyan overlay of predicted water mask on original satellite image."""
+    """Cyan overlay of predicted water on the image (mask must match the image size)."""
     img_np = np.array(image.convert("RGB"))
-    mask_np = np.array(mask_img)
-
+    water = np.array(mask_img) > 127
     overlay = img_np.copy()
-    # Cyan highlight [0, 220, 255] at 50% opacity for predicted water pixels
-    water_indices = mask_np > 127
-    overlay[water_indices] = (
-        0.5 * img_np[water_indices] + 0.5 * np.array([0, 220, 255])
-    ).astype(np.uint8)
-
+    overlay[water] = (0.5 * img_np[water] + 0.5 * np.array([0, 220, 255])).astype(np.uint8)
     return Image.fromarray(overlay)
 
 
+DISPLAY_MAX_SIDE = 1024   # display images are capped; full resolution is used only for coverage / area
+
+
+def display_size(original_size: Tuple[int, int]) -> Tuple[int, int]:
+    w, h = original_size
+    s = min(1.0, DISPLAY_MAX_SIDE / max(w, h))
+    return max(1, round(w * s)), max(1, round(h * s))
+
+
+def display_image(image: Image.Image) -> Image.Image:
+    """Downscaled (<= DISPLAY_MAX_SIDE) percentile contrast stretch for DISPLAY only.
+    Models always see the unstretched pixels; downscaling first bounds memory for large uploads."""
+    small = image.convert("RGB").resize(display_size(image.size), Image.BILINEAR) if max(image.size) > DISPLAY_MAX_SIDE \
+        else image.convert("RGB")
+    a = np.asarray(small).astype(np.float32)
+    valid = a[a.max(-1) > 0]
+    if valid.size == 0:
+        return small
+    lo, hi = np.percentile(valid, [1, 99])
+    return Image.fromarray(np.clip((a - lo) / max(hi - lo, 1e-6) * 255, 0, 255).astype(np.uint8))
+
+
+def display_mask(probs: np.ndarray, threshold: float, size: Tuple[int, int]) -> Image.Image:
+    """Mask at display size, from the 256x256 decision map with nearest-neighbour (same rule as the full-res mask)."""
+    return Image.fromarray((probs >= threshold).astype(np.uint8) * 255, mode="L").resize(size, Image.NEAREST)
+
+
 # -----------------------------------------------------------------------------
-# Main Application Dashboard
+# Streamlit-specific state handling
+# -----------------------------------------------------------------------------
+if HAS_STREAMLIT:
+    st.set_page_config(page_title="GeoVision AI — Water Body Segmentation", page_icon="🌊",
+                       layout="wide", initial_sidebar_state="expanded")
+
+    @st.cache_resource(show_spinner=False)
+    def cached_session(model_name: str):
+        return get_session(model_name)
+
+    # cache_resource (not cache_data): returns the same object instead of unpickling a fresh copy of the
+    # decoded image on every rerun; bounded to a few inputs to cap memory.
+    @st.cache_resource(show_spinner=False, max_entries=4)
+    def cached_validation(raw: bytes, filename: Optional[str], confirmed: bool) -> ValidationResult:
+        return validate_satellite_input(raw_bytes=raw, filename=filename, operator_confirmed_exploratory=confirmed)
+
+
+def _set_active_input(sha: Optional[str]) -> None:
+    """Drop all cached predictions when the active input changes (or becomes none / rejected)."""
+    if st.session_state.get("active_input_sha") != sha:
+        st.session_state["active_input_sha"] = sha
+        st.session_state["prob_cache"] = {}
+
+
+def _on_new_upload() -> None:
+    if st.session_state.get("uploader") is not None:
+        st.session_state["use_sample"] = False
+
+
+def _probabilities(val: ValidationResult, model_name: str) -> Tuple[np.ndarray, float]:
+    key = (val.input_sha256, val.user_confirmed, model_name)
+    cache = st.session_state.setdefault("prob_cache", {})
+    if key not in cache:
+        cached_session(model_name)                      # lazy: first use loads and hash-verifies the graph
+        st.session_state.setdefault("loaded_models", set()).add(model_name)
+        cache[key] = segment_probabilities(val, model_name)
+    return cache[key]
+
+
+def _area_display(val: ValidationResult, full_mask: np.ndarray, allow_nominal: bool) -> Tuple[str, str]:
+    area, note = calculate_water_area_km2(full_mask, val, allow_nominal_approximation=allow_nominal)
+    if area is None:
+        return "N/A", note
+    if val.is_geospatially_verified:
+        return f"{area:.4f} km²", note
+    return f"≈ {area:.4f} km² (nominal)", note
+
+
+def _render_validation_status(val: ValidationResult) -> bool:
+    """Show the gate decision. Returns whether the nominal-area approximation is switched on."""
+    sha12 = val.input_sha256[:12] if val.input_sha256 else "none"
+    nominal = False
+    if val.state == ValidationState.STATE_A_VERIFIED_GEOSPATIAL:
+        sx, sy = val.pixel_scale_m
+        st.success(f"🌐 **Satellite-domain image with embedded georeferencing.** CRS `{val.crs_info}` · pixel ≈ "
+                   f"`{sx:.3g} m × {sy:.3g} m`. Area is computed from the GeoTIFF transform (tags are checked for "
+                   "internal consistency, not against ground truth).")
+    elif val.state == ValidationState.STATE_B_UNVERIFIED_GEOSPATIAL:
+        if val.domain_status == DomainStatus.DOMAIN_PROJECT_SAMPLE:
+            st.info(f"🛰️ **Bundled Sentinel-2 sample** (`{val.metadata.get('project_sample_name')}`). "
+                    "It has no georeferencing, so water area is not measured.")
+        else:
+            st.warning(f"⚠️ **Satellite-like image, georeferencing not verified** (screening score "
+                       f"{val.semantic_score:.2f}). Segmentation runs; water **area is unavailable** because the file "
+                       "has no usable CRS / pixel-size tags.")
+        nominal = st.checkbox("Show a nominal area approximation assuming 10 m pixels (not a measurement)",
+                              value=False, key=f"nominal_{sha12}")
+    elif val.state == ValidationState.STATE_C_AMBIGUOUS_INPUT:
+        st.warning(f"🟡 **Ambiguous input — not confirmed as satellite imagery.** {val.rejection_reason}")
+        confirm = st.checkbox("I know this is a satellite / aerial image: process it as an exploratory, unverified "
+                              "upload", value=False, key=f"confirm_{sha12}")
+        if confirm:
+            st.caption("Processing on your confirmation. This is recorded as user confirmation, not verification.")
+            if not val.is_geospatially_verified:
+                nominal = st.checkbox("Show a nominal area approximation assuming 10 m pixels (not a measurement)",
+                                      value=False, key=f"nominal_{sha12}")
+    elif val.state == ValidationState.STATE_D_NON_SATELLITE:
+        st.error(f"🛑 **{REJECTION_MESSAGE}**")
+        st.caption(f"Reason: {val.rejection_reason}")
+    else:
+        st.error(f"❌ **Invalid or unsupported image:** {val.rejection_reason}")
+    if val.state in (ValidationState.STATE_A_VERIFIED_GEOSPATIAL, ValidationState.STATE_B_UNVERIFIED_GEOSPATIAL,
+                     ValidationState.STATE_C_AMBIGUOUS_INPUT):
+        for adv in val.advisories:
+            st.caption(f"ℹ️ {adv}")
+    return nominal
+
+
+def _render_prediction(val: ValidationResult, model_name: str, threshold: float, allow_nominal: bool,
+                       gt_mask: Optional[Image.Image]) -> None:
+    probs, latency = st.session_state["prob_cache"][(val.input_sha256, val.user_confirmed, model_name)]
+    _, full = threshold_to_masks(probs, threshold, val.original_size)       # full resolution: coverage and area only
+    area_str, area_note = _area_display(val, full, allow_nominal)
+    coverage = float(full.mean() * 100)
+    del full
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Predicted water coverage", f"{coverage:.2f}%")
+    m2.metric("Water area", area_str, help=area_note)
+    m3.metric("Inference latency", f"{latency:.1f} ms", help=ENGINE_NAME)
+    st.caption(f"**Model:** {served_models()[model_name]['display_name']} · **Engine:** {ENGINE_NAME} · "
+               f"**Area basis:** {area_note}")
+    shown = display_image(val.clean_image)
+    mask_img = display_mask(probs, threshold, shown.size)
+    cols = st.columns(4 if gt_mask is not None else 3)
+    cols[0].image(shown, caption="Input (contrast-stretched for display only)", use_container_width=True)
+    i = 1
+    if gt_mask is not None:
+        cols[1].image(gt_mask, caption="Ground-truth mask (dataset label)", use_container_width=True)
+        i = 2
+    cols[i].image(mask_img, caption=f"Predicted mask (τ = {threshold:.2f})", use_container_width=True)
+    cols[i + 1].image(create_overlay(shown, mask_img), caption="Overlay (cyan = water)", use_container_width=True)
+
+
+# -----------------------------------------------------------------------------
+# Main dashboard
 # -----------------------------------------------------------------------------
 def main():
     if not HAS_STREAMLIT:
         print("Streamlit is not installed. Run `pip install streamlit`.")
         return
+    models = served_models()
 
     st.title("🛰️ GeoVision AI — Satellite Water Body Segmentation")
-    st.markdown(
-        "**Production Machine Learning Platform** for high-resolution surface water detection "
-        "and hydrological area quantification from Sentinel-2 optical satellite imagery."
-    )
+    st.markdown("Surface-water segmentation of RGB Sentinel-2 imagery. Uploads are screened before any model runs.")
 
-    # Sidebar Header
-    st.sidebar.title("⚙️ Control Panel")
+    # ---------------- sidebar ----------------
+    st.sidebar.title("⚙️ Controls")
+    model_choice = CHAMPION                                   # one production model; no model switching
+    threshold = st.sidebar.slider("Water probability threshold (τ)", 0.10, 0.90, float(models[CHAMPION]["threshold"]), 0.05,
+                                  help="Pixels with water probability ≥ τ are water. Changing τ re-thresholds the "
+                                       "stored probabilities; it does not re-run validation or inference.")
+    # Models are NOT loaded here: a model is loaded (and hash-verified) only when inference is requested.
+    art = manifest()["artifacts"][models[model_choice]["artifact"]]
+    loaded = st.session_state.get("loaded_models", set())
+    st.sidebar.info(f"**{models[model_choice]['display_name']}**\n\n• Engine: {ENGINE_NAME}\n"
+                    f"• Artifact: `{art['file']}` ({art['bytes'] / 1e6:.1f} MB)\n• SHA-256: `{art['sha256'][:16]}…`\n"
+                    f"• Status: {'loaded and hash-verified' if model_choice in loaded else 'loads on first run'}")
+    st.sidebar.caption(f"📦 Git `{get_current_git_commit()}` · artifacts `{manifest()['version']}`")
 
-    # 1. Model Architecture Selector
-    model_options = [CHAMPION_MODEL] + [m for m in SUPPORTED_MODELS if m != CHAMPION_MODEL]
-    model_status_map = get_model_status_summary()
+    # ---------------- input ----------------
+    st.subheader("Input image")
+    st.session_state.setdefault("use_sample", True)
+    c_up, c_sample = st.columns([2, 1])
+    with c_up:
+        uploaded = st.file_uploader("Upload a satellite / aerial image (PNG, JPEG, TIFF / GeoTIFF; max 32 MB)",
+                                    type=["png", "jpg", "jpeg", "tif", "tiff"], key="uploader", on_change=_on_new_upload)
+    with c_sample:
+        use_sample = st.checkbox(f"Use bundled Sentinel-2 sample (`{SAMPLE_IMAGE.name}`)", key="use_sample")
 
-    def format_model(name: str) -> str:
-        meta = get_safe_model_meta(model_status_map, name)
-        display = meta["display_name"]
-        status_lbl = meta["status_label"]
-        prefix = "⭐ " if meta.get("is_champion") else ""
-        return f"{prefix}{display} — [{status_lbl}]"
+    raw, filename, source = resolve_input_source(use_sample, uploaded.name if uploaded else None,
+                                                 uploaded.getvalue() if uploaded else None)
+    val: Optional[ValidationResult] = None
+    allow_nominal = False
+    if source == "sample_missing":
+        st.error("The bundled sample image is missing from this deployment.")
+    if raw is not None:
+        st.caption(f"Input: **{'bundled sample' if source == 'sample' else 'uploaded file'}** `{filename}`")
+        try:
+            first = cached_validation(raw, filename, False)
+            confirmed = (first.state == ValidationState.STATE_C_AMBIGUOUS_INPUT and
+                         bool(st.session_state.get(f"confirm_{first.input_sha256[:12]}", False)))
+            val = cached_validation(raw, filename, True) if confirmed else first
+            allow_nominal = _render_validation_status(val)
+        except Exception as e:  # never hide a validator failure behind a success message
+            st.error(f"❌ Validation failed unexpectedly ({type(e).__name__}): {e}")
+            val = None
+    _set_active_input(val.input_sha256 if (val and val.is_valid_for_segmentation) else None)
+    gt_mask = Image.open(SAMPLE_MASK).convert("L") if (source == "sample" and SAMPLE_MASK.exists()) else None
 
-    model_choice = st.sidebar.selectbox(
-        "Select Model Architecture",
-        options=model_options,
-        format_func=format_model
-    )
+    tab_seg, tab_eval, tab_bench, tab_about = st.tabs(
+        ["🚀 Segmentation", "🎯 Evaluate against a reference mask", "📈 Benchmark", "ℹ️ Method & limitations"])
 
-    # 2. Decision Threshold Slider
-    threshold = st.sidebar.slider(
-        "Binary Decision Threshold (τ)",
-        min_value=0.10,
-        max_value=0.90,
-        value=0.50,
-        step=0.05,
-        help="Probability threshold above which pixels are classified as water. "
-             "Default calibrated benchmark threshold is 0.50 (with 0.60 for high-precision scenarios)."
-    )
-
-    # 3. Engine Selection (PyTorch or ONNX Runtime)
-    BACKEND_PYTORCH = "PyTorch (In-Process CPU) [Default]"
-    BACKEND_ONNX = "ONNX Runtime (Accelerated CPU)" if HAS_ONNX else "ONNX Runtime (Unavailable - Requires onnxruntime)"
-
-    backend_choices = [BACKEND_PYTORCH, BACKEND_ONNX]
-    backend = st.sidebar.radio(
-        "Inference Execution Engine",
-        options=backend_choices,
-        index=0,  # Always default to PyTorch (In-Process)
-        help="Select between native PyTorch execution or optimized ONNX Runtime acceleration."
-    )
-
-    if backend == BACKEND_ONNX and not HAS_ONNX:
-        st.sidebar.warning(
-            "⚠️ **ONNX Runtime Unavailable**\n\n"
-            "onnxruntime package is not installed. Please select **PyTorch (In-Process CPU)**."
-        )
-
-    # Model Loading & Verification Gate
-    model_obj = None
-    model_load_error = None
-    resolved_ckpt_path = None
-    verified_sha256 = None
-    onnx_sess = None
-    onnx_load_error = None
-
-    if backend == BACKEND_PYTORCH:
-        meta_choice = MODEL_REGISTRY.get(model_choice, {})
-        is_hf = meta_choice.get("is_hosted_on_hf", False)
-        with st.sidebar:
-            spinner_msg = (
-                f"Downloading & verifying `{model_choice}` from Hugging Face Hub ({DEFAULT_HF_REPO}@{DEFAULT_HF_REVISION[:7]})..."
-                if is_hf else f"Verifying & loading `{model_choice}` from local filesystem..."
-            )
-            with st.spinner(spinner_msg):
+    with tab_seg:
+        if val is None:
+            st.info("Upload an image or tick the bundled sample to begin.")
+        elif not val.is_valid_for_segmentation:
+            st.warning("Inference blocked: the input did not pass validation. No mask or coverage is shown.")
+        else:
+            key = (val.input_sha256, val.user_confirmed, model_choice)
+            if st.button("Run water segmentation", type="primary"):
                 try:
-                    model_obj = get_cached_pytorch_model(model_choice)
-                    resolved_ckpt_path = resolve_checkpoint_path(model_choice, allow_download=False)
-                    if resolved_ckpt_path and resolved_ckpt_path.exists():
-                        verified_sha256 = compute_file_sha256(resolved_ckpt_path)
+                    with st.spinner(f"Running {models[model_choice]['display_name']}..."):
+                        _probabilities(val, model_choice)
+                except InputNotValidatedError as e:
+                    st.error(f"Inference blocked: {e}")
+                except ArtifactError as e:
+                    st.error(f"❌ Model unavailable — no unverified fallback is used. {e}")
                 except Exception as e:
-                    model_load_error = str(e)
+                    st.error(f"❌ Inference error ({type(e).__name__}): {e}")
+            if key in st.session_state["prob_cache"]:
+                _render_prediction(val, model_choice, threshold, allow_nominal, gt_mask)
+            else:
+                st.info("Press **Run water segmentation** to segment this image.")
 
-        if model_obj is not None:
-            sha_disp = f"{verified_sha256[:12]}... Verified" if verified_sha256 else "Verified"
-            source_disp = f"Hugging Face Hub (`{DEFAULT_HF_REPO}`)" if is_hf else "Local Filesystem"
-            rev_disp = f"`{DEFAULT_HF_REVISION[:7]}`" if is_hf else "`Local`"
-            st.sidebar.success(
-                f"**Model Verification Status**\n\n"
-                f"• Status: `Verified and loaded`\n"
-                f"• Architecture: `{model_choice.upper()}`\n"
-                f"• Weights Source: {source_disp}\n"
-                f"• Pinned Revision: {rev_disp}\n"
-                f"• SHA-256: `{sha_disp}`\n"
-                f"• Mode: `torch.inference_mode()`"
-            )
-        elif model_load_error:
-            st.sidebar.error(
-                f"**Model Verification Failed**\n\n"
-                f"• Status: `Checkpoint verification failed`\n\n"
-                f"{model_load_error}\n\n"
-                "Inference with uninitialized or fallback weights is strictly prohibited."
-            )
-    elif backend == BACKEND_ONNX and HAS_ONNX:
-        with st.sidebar:
-            with st.spinner(f"Loading & optimizing ONNX Runtime session for `{model_choice}`..."):
-                try:
-                    onnx_sess = get_cached_onnx_session(model_choice)
-                except Exception as e:
-                    onnx_load_error = str(e)
-
-        if onnx_sess is not None:
-            st.sidebar.success(
-                f"**ONNX Runtime Active**\n\n"
-                f"• Status: `Session optimized and loaded`\n"
-                f"• Architecture: `{model_choice.upper()}`\n"
-                f"• Execution Provider: `CPUExecutionProvider`\n"
-                f"• Graph Optimization: `ORT_ENABLE_ALL`"
-            )
-        elif onnx_load_error:
-            st.sidebar.error(
-                f"**ONNX Session Failed**\n\n"
-                f"{onnx_load_error}"
-            )
-
-    st.sidebar.markdown("---")
-    st.sidebar.markdown("### 📊 Dataset Overview")
-    st.sidebar.info(
-        "**Sentinel-2 Imagery**: 10m spatial resolution\n\n"
-        "• Total Split Samples: 414\n"
-        "• Train: 306 (3.89% water)\n"
-        "• Val: 54 (5.51% water)\n"
-        "• Test: 54 (13.38% water)\n"
-        "• Overall: 5.34% Water / 94.66% Land"
-    )
-    current_commit = get_current_git_commit()
-    st.sidebar.caption(f"📦 **Git Commit**: `{current_commit}` | 🌐 **HF Hub**: `{DEFAULT_HF_REVISION[:7]}`")
-
-    # -------------------------------------------------------------------------
-    # Satellite Image Input Selector (Shared across Inference & Comparison)
-    # -------------------------------------------------------------------------
-    st.subheader("Satellite Image Analysis & Mask Generation")
-
-    col_input, col_sample = st.columns([2, 1])
-
-    with col_input:
-        uploaded_file = st.file_uploader(
-            "Upload Satellite Image (PNG, JPG, TIFF)",
-            type=["png", "jpg", "jpeg", "tif", "tiff"]
-        )
-
-    with col_sample:
-        use_sample = st.checkbox("Use Sample Test Image (`patch_0047.png`)", value=(uploaded_file is None))
-
-    image = None
-    gt_mask = None
-    sample_file_bytes = None
-
-    if uploaded_file is not None:
-        image = Image.open(uploaded_file).convert("RGB")
-    elif use_sample:
-        sample_candidates = [
-            Path("assets/demo/patch_0047.png"),
-            Path("dataset/test/images/patch_0047.png"),
-        ]
-        sample_msk_candidates = [
-            Path("assets/demo/patch_0047_mask.png"),
-            Path("dataset/test/masks/patch_0047.png"),
-        ]
-        for cand in sample_candidates:
-            if cand.exists():
-                sample_file_bytes = cand.read_bytes()
-                image = Image.open(cand).convert("RGB")
-                break
-        for cand in sample_msk_candidates:
-            if cand.exists():
-                gt_mask = Image.open(cand).convert("L")
-                break
-
-    # Scientific Safety Gate: Classify Input Image
-    classification = None
-    input_meta = {}
-    if image is not None:
-        filename = uploaded_file.name if uploaded_file else "patch_0047.png"
-        raw_bytes = uploaded_file.getvalue() if uploaded_file else sample_file_bytes
-        classification, input_meta = classify_input_image(image, raw_bytes=raw_bytes, filename=filename)
-
-        if classification == InputClassification.VERIFIED_PROJECT_SAMPLE:
-            st.success(f"🟢 **Verified Project Sample**: Sentinel-2 test split patch (`{input_meta.get('project_sample_name')}`). Calibrated ground truth available.")
-        elif classification == InputClassification.VERIFIED_GEOSPATIAL_INPUT:
-            st.success(f"🌐 **Verified Geospatial Input**: Embedded GeoTIFF coordinate reference & pixel scale detected ({input_meta.get('pixel_scale_m')}). Exact spatial quantification active.")
-        elif classification == InputClassification.USER_DECLARED_SATELLITE_UNVERIFIED:
-            st.info(
-                "🟡 **User-Declared Satellite (Nominal Approximation Mode)**: "
-                "Satellite imagery was declared by the user but could not be independently verified. "
-                "Source imagery lacks verifiable geospatial coordinate reference or pixel scale tags; nominal 10m GSD applied."
-            )
-        elif classification in (InputClassification.UNSUPPORTED_INPUT, InputClassification.UNSUPPORTED_PHOTOGRAPH):
-            st.error(
-                f"🛑 **Unsupported Input / Consumer Photograph Detected**\n\n"
-                f"{input_meta.get('rejection_reason')}\n\n"
-                f"• **Camera / EXIF**: `{input_meta.get('camera_make', 'None')} {input_meta.get('camera_model', '')}`\n\n"
-                "**Hydrological Area Claim Blocked**: Non-remote-sensing imagery (consumer photography, portraits, floral macros, solid blanks) "
-                "does not represent Earth observation reflectance and cannot produce valid hydrological area metrics."
-            )
-        elif classification == InputClassification.INVALID_IMAGE:
-            st.error(f"❌ **Invalid Image Payload**: {input_meta.get('rejection_reason')}")
-
-    # Main Dashboard Tabs
-    tab1, tab2, tab3, tab4 = st.tabs([
-        "🚀 Single Image Inference",
-        "🔬 Multi-Architecture Comparison",
-        "📈 Model Benchmarks",
-        "ℹ️ Architecture & Methodology"
-    ])
-
-    with tab1:
-        st.markdown("### Architecture-Specific Evaluation")
-
-        # Verification Gate
-        can_run = False
-        is_photo_rejected = (
-            classification in (InputClassification.UNSUPPORTED_INPUT, InputClassification.UNSUPPORTED_PHOTOGRAPH) or
-            classification == InputClassification.INVALID_IMAGE
-        )
-
-        if not is_photo_rejected and image is not None:
-            if backend == BACKEND_PYTORCH and model_obj is not None:
-                can_run = True
-            elif backend == BACKEND_ONNX and onnx_sess is not None:
-                can_run = True
-
-        run_clicked = st.button("Run Water Segmentation Analysis", type="primary", disabled=not can_run)
-
-        # Trigger execution if button clicked, or on initial load with sample image
-        if can_run and (run_clicked or use_sample):
-            mask_img = None
-            binary_mask = None
-            latency_ms = 0.0
-            water_coverage_pct = 0.0
-            water_area_km2 = 0.0
-            area_note = ""
-            error_message = None
-
+    with tab_eval:
+        st.markdown("Compare the prediction with a ground-truth water mask (white/≥128 = water) of the **same size** as the "
+                    "input. The bundled sample's own dataset mask is used automatically.")
+        ref_file = st.file_uploader("Optional reference mask (PNG)", type=["png"], key="ref_mask")
+        key = (val.input_sha256, val.user_confirmed, model_choice) if val else None
+        if val is None or not val.is_valid_for_segmentation:
+            st.warning("Provide an input that passes validation first.")
+        elif key not in st.session_state.get("prob_cache", {}):
+            st.info("Run the segmentation first (Segmentation tab).")
+        else:
+            ref = None
             try:
-                if backend == BACKEND_PYTORCH:
-                    mask_img, binary_mask, latency_ms, water_coverage_pct, _ = run_pytorch_inference(
-                        model=model_obj,
-                        image=image,
-                        threshold=threshold
-                    )
-                    water_pixels = int(np.sum(binary_mask))
-                    water_area_km2, area_note = calculate_water_area_km2(water_pixels, classification, input_meta)
-                elif backend == BACKEND_ONNX:
-                    mask_img, binary_mask, latency_ms, water_coverage_pct, _ = run_onnx_inference(
-                        session=onnx_sess,
-                        image=image,
-                        threshold=threshold
-                    )
-                    water_pixels = int(np.sum(binary_mask))
-                    water_area_km2, area_note = calculate_water_area_km2(water_pixels, classification, input_meta)
+                if ref_file is not None:
+                    ref = np.asarray(Image.open(io.BytesIO(ref_file.getvalue())).convert("L")) >= 128
+                elif gt_mask is not None:
+                    ref = np.asarray(gt_mask) >= 128
             except Exception as e:
-                error_message = str(e)
+                st.error(f"Could not read the reference mask ({type(e).__name__}): {e}")
+            if ref is None:
+                st.info("Upload a reference mask to compute accuracy metrics for this image.")
+            elif ref.shape != (val.original_size[1], val.original_size[0]):
+                st.error(f"Reference mask is {ref.shape[1]}×{ref.shape[0]} but the input is "
+                         f"{val.original_size[0]}×{val.original_size[1]}; sizes must match.")
+            else:
+                probs, _ = st.session_state["prob_cache"][key]
+                _, full = threshold_to_masks(probs, threshold, val.original_size)
+                m = mask_metrics(full.astype(bool), ref)
+                c1, c2, c3, c4 = st.columns(4)
+                c1.metric("Water IoU", fmt(m["iou"])); c2.metric("Dice / F1", fmt(m["dice"]))
+                c3.metric("Precision", fmt(m["precision"])); c4.metric("Recall", fmt(m["recall"]))
+                st.dataframe(pd.DataFrame([{"TP": m["tp"], "FP": m["fp"], "FN": m["fn"], "TN": m["tn"],
+                                            "Pixel accuracy": fmt(m["pixel_accuracy"]), "τ": threshold}]),
+                             use_container_width=True, hide_index=True)
+                st.caption("Single-image metrics. Pixel accuracy is dominated by background pixels and is not a "
+                           "measure of water-segmentation quality on its own.")
 
-            if error_message:
-                st.error(f"❌ **Inference Error**: {error_message}")
-            elif mask_img is not None and binary_mask is not None:
-                overlay_img = create_overlay(image, mask_img)
+    with tab_bench:
+        st.markdown("Water-class metrics on the project's 54-tile test split at τ = 0.50 "
+                    "(micro = pooled over all test pixels).")
+        st.dataframe(pd.DataFrame([{"Model": models[m]["display_name"], **models[m]["test_metrics_tau_0_5"]}
+                                   for m in models]), use_container_width=True, hide_index=True)
+        st.caption(manifest().get("metrics_note", ""))
 
-                st.markdown("---")
-                # Metric Callouts
-                m1, m2, m3, m4 = st.columns(4)
-                m1.metric("Predicted Water Coverage", f"{water_coverage_pct:.2f}%")
-                area_disp = f"{water_area_km2:.4f} km²" if water_area_km2 is not None else "N/A"
-                m2.metric(
-                    "Estimated Water Area",
-                    area_disp,
-                    help=area_note or "Geospatial area estimation"
-                )
-                m3.metric("Inference Latency", f"{latency_ms:.2f} ms")
-                backend_disp = "PyTorch (In-Process CPU)" if backend == BACKEND_PYTORCH else "ONNX Runtime (Accelerated CPU)"
-                m4.metric("Active Engine", backend_disp)
-
-                # Model Artifact Integrity Card
-                is_hf = MODEL_REGISTRY[model_choice].get("is_hosted_on_hf", False)
-                active_hash = verified_sha256 or MODEL_REGISTRY[model_choice].get("expected_sha256") or "Verified"
-                source_lbl = f"Hugging Face Hub (`{DEFAULT_HF_REPO}`)" if is_hf else "Local Verified Checkpoint"
-                rev_lbl = f"`{DEFAULT_HF_REVISION[:7]}`" if is_hf else "`Local`"
-
-                st.caption(
-                    f"**Verified Model**: `{model_choice.upper()}` | "
-                    f"**Engine**: `{backend_disp}` | "
-                    f"**Source**: {source_lbl} | "
-                    f"**Revision**: {rev_lbl} | "
-                    f"**SHA-256**: `{active_hash[:16]}... (Cryptographically Verified)` | "
-                    f"**Area Basis**: {area_note}"
-                )
-
-                st.markdown("---")
-                # Visual Comparison Grid
-                if gt_mask is not None:
-                    c1, c2, c3, c4 = st.columns(4)
-                    c1.image(image, caption="Satellite Input Image", use_container_width=True)
-                    c2.image(gt_mask, caption="Ground Truth Mask", use_container_width=True)
-                    c3.image(mask_img, caption=f"Predicted Mask (τ={threshold:.2f})", use_container_width=True)
-                    c4.image(overlay_img, caption="Segmentation Overlay (Cyan)", use_container_width=True)
-                else:
-                    c1, c2, c3 = st.columns(3)
-                    c1.image(image, caption="Satellite Input Image", use_container_width=True)
-                    c2.image(mask_img, caption=f"Predicted Mask (τ={threshold:.2f})", use_container_width=True)
-                    c3.image(overlay_img, caption="Segmentation Overlay (Cyan)", use_container_width=True)
-
-        elif not can_run and image is not None:
-            if is_photo_rejected:
-                st.warning("⚠️ **Inference Blocked**: The uploaded image was classified as consumer photography or corrupted payload. Please upload a valid Sentinel-2 optical tile.")
-            elif backend == BACKEND_ONNX and onnx_load_error:
-                st.error(f"❌ ONNX session error: {onnx_load_error}")
-            elif model_load_error:
-                st.error(f"❌ Cannot run inference: {model_load_error}")
-
-    with tab2:
-        st.markdown("### Cross-Architecture Side-by-Side Comparison")
+    with tab_about:
         st.markdown(
-            "Execute and compare predictions across all genuinely verified architectures "
-            "using consistent preprocessing ($256 \\times 256$ float32, `torch.inference_mode()`, sigmoid activation)."
-        )
+            """
+            **Model.** One production model: FPN-ResNet34 (Focal Tversky loss), the best of four
+            architectures on the project benchmark, served as a hash-verified ONNX graph with ONNX Runtime
+            (CPU). PyTorch is the offline reference engine; the served graph matches it on 108 genuine tiles
+            (max probability difference < 1e-4). Research comparisons (FPN, UNet, UNet++, DeepLabV3+, losses,
+            augmentations) on leak-free spatial validation are documented in `research/reports/`.
 
-        status_map = get_model_status_summary()
-        available_keys = [k for k, meta in status_map.items() if meta.get("available")]
-        all_model_keys = list(dict.fromkeys(list(SUPPORTED_MODELS.keys()) + list(status_map.keys())))
+            **Preprocessing (identical to training).** Decode the real sample type → 8-bit RGB → bilinear
+            resize to 256×256 → divide by 255 → NCHW float32. The mask is thresholded at τ and resized back
+            to the input size with nearest-neighbour; coverage and area use that full-resolution mask.
 
-        status_bullets = []
-        for k in all_model_keys:
-            m = get_safe_model_meta(status_map, k)
-            status_bullets.append(f"• **{m['display_name']}**: {m['status_label']} — {m['support_note']}")
+            **Input gate.** A: satellite-like + consistent GeoTIFF georeferencing (area from the transform);
+            B: satellite-like, no georeferencing (area unavailable unless the labelled nominal approximation
+            is switched on); C: ambiguous (runs only after explicit confirmation); D: non-satellite (blocked);
+            E: invalid / unsupported (blocked). Screening is a calibrated classifier and can be wrong.
 
-        st.info(
-            f"**Architecture Verification Status ({len(available_keys)}/{len(all_model_keys)} Available)**:\n\n" +
-            "\n".join(status_bullets)
-        )
-
-        if image is None:
-            st.warning("⚠️ Please provide an image using the selector above to run comparisons.")
-        elif is_photo_rejected:
-            st.warning("⚠️ **Comparison Blocked**: The uploaded image is classified as consumer photography or invalid payload. Multi-architecture comparison is restricted to verified Earth observation imagery.")
-        else:
-            comp_button = st.button("Run Multi-Architecture Comparison", type="secondary", key="btn_run_comp")
-
-            if comp_button or use_sample:
-                st.markdown("---")
-                comp_results = []
-
-                for arch_key in available_keys:
-                    try:
-                        if backend == BACKEND_ONNX:
-                            arch_sess = get_cached_onnx_session(arch_key)
-                            m_img, b_mask, lat, cov_pct, _ = run_onnx_inference(
-                                session=arch_sess,
-                                image=image,
-                                threshold=threshold
-                            )
-                        else:
-                            arch_model = get_cached_pytorch_model(arch_key)
-                            m_img, b_mask, lat, cov_pct, _ = run_pytorch_inference(
-                                model=arch_model,
-                                image=image,
-                                threshold=threshold
-                            )
-                        water_px = int(np.sum(b_mask))
-                        area_km2, a_note = calculate_water_area_km2(water_px, classification, input_meta)
-                        ov_img = create_overlay(image, m_img)
-                        arch_meta = get_safe_model_meta(status_map, arch_key)
-                        comp_results.append({
-                            "key": arch_key,
-                            "name": arch_meta["display_name"],
-                            "mask_img": m_img,
-                            "overlay_img": ov_img,
-                            "latency_ms": lat,
-                            "coverage_pct": cov_pct,
-                            "area_km2": area_km2,
-                            "area_note": a_note,
-                        })
-                    except Exception as e_comp:
-                        st.error(f"Failed inference for `{arch_key}`: {e_comp}")
-
-                if comp_results:
-                    st.markdown("#### Visual Predictions & Overlays")
-                    cols = st.columns(len(comp_results))
-                    for col, res in zip(cols, comp_results):
-                        with col:
-                            st.markdown(f"**{res['name']}**")
-                            st.image(res["mask_img"], caption=f"Predicted Mask (τ={threshold:.2f})", use_container_width=True)
-                            st.image(res["overlay_img"], caption="Cyan Overlay", use_container_width=True)
-                            st.metric("Water Coverage", f"{res['coverage_pct']:.2f}%")
-                            area_val_disp = f"{res['area_km2']:.4f} km²" if res['area_km2'] is not None else "N/A"
-                            st.metric("Estimated Area", area_val_disp)
-                            st.metric("Latency", f"{res['latency_ms']:.2f} ms")
-
-                    st.markdown("---")
-                    st.markdown("#### Quantitative Comparison Table")
-                    df_comp = pd.DataFrame([
-                        {
-                            "Architecture": r["name"],
-                            "Inference Latency (ms)": f"{r['latency_ms']:.2f}",
-                            "Predicted Water Coverage (%)": f"{r['coverage_pct']:.2f}%",
-                            "Estimated Water Area (km²)": f"{r['area_km2']:.4f}" if r["area_km2"] is not None else "N/A",
-                            "Quantification Basis": r["area_note"],
-                        }
-                        for r in comp_results
-                    ])
-                    st.dataframe(df_comp, use_container_width=True)
-
-                st.caption(
-                    "⚠️ **Single-Image Prediction Notice**: Water coverage percentage and nominal area are single-image "
-                    "observational measurements calculated under nominal Sentinel-2 10m Ground Sample Distance assumption (100 m²/pixel) "
-                    "or embedded GeoTIFF tags. They must NOT be confused with scientific test-set segmentation accuracy, precision, or recall. "
-                    "Benchmark performance is measured against ground-truth labels across the complete test split in the Model Benchmarks tab."
-                )
-
-    with tab3:
-        st.subheader("Cross-Architecture Performance Evaluation")
-        csv_path = Path("reports/benchmark-results.csv")
-        if not csv_path.exists():
-            csv_path = Path("benchmark_results.csv")
-
-        if csv_path.exists():
-            df_bench = pd.read_csv(csv_path)
-            st.dataframe(df_bench, use_container_width=True)
-
-            st.markdown("### Architecture Metrics Comparison")
-            c_left, c_right = st.columns(2)
-            with c_left:
-                if "water_recall" in df_bench.columns:
-                    st.bar_chart(df_bench.set_index("model_name")[["water_recall"]], use_container_width=True)
-                    st.caption("Water Recall Comparison")
-            with c_right:
-                if "micro_dice" in df_bench.columns:
-                    st.bar_chart(df_bench.set_index("model_name")[["micro_dice"]], use_container_width=True)
-                    st.caption("Micro Dice Score Comparison")
-        else:
-            st.info("Benchmark results file not found.")
-
-    with tab4:
-        st.subheader("Platform Architecture & Methodological Protocol")
-        st.markdown(
-            f"""
-            ### Asymmetric Loss Optimization for Class Imbalance
-            In optical satellite remote sensing, surface water accounts for less than 5.34% of total pixel volume across splits.
-            Standard Cross-Entropy and Dice loss functions suffer from the **Accuracy Paradox**, achieving >86% accuracy by
-            predicting pure background land while failing to detect narrow tributaries and fine coastal boundaries.
-            GeoVision AI models are trained using **Focal Tversky Loss** (α=0.7, β=0.3, γ=4/3) to heavily penalize false negatives.
-
-            ### Verified Multi-Architecture Pipeline
-            The platform supports four distinct, authoritatively validated neural network architectures:
-            1. **FPN (Feature Pyramid Network - ResNet34 Champion)**: Optimal balance of high recall (54.24%) and precision (75.81%), Micro Dice 0.6323.
-            2. **UNet++ (ResNet34)**: Nested, dense skip connections capturing multi-scale boundary contexts.
-            3. **DeepLabV3+ (ResNet34)**: Atrous Spatial Pyramid Pooling (ASPP) for wide contextual field segmentation.
-            4. **SegFormer (MiT-B0)**: Lightweight hierarchical Vision Transformer without positional embeddings.
-
-            ### Multi-Engine Inference Runtime
-            - **PyTorch Engine (In-Process CPU)**: Native CPU/MPS inference using `torch.inference_mode()` with strict cryptographic checkpoint validation.
-            - **ONNX Runtime Engine (Accelerated CPU)**: Standalone Open Neural Network Exchange graph execution with full operator parity and CPU graph optimization.
-            *(Note: Legacy FastAPI microservice architecture has been retired in favor of direct in-process PyTorch and ONNX Runtime execution).*
-
-            ### Scientific Safety & Provenance Verification
-            - **Cryptographic Model Registry**: All model checkpoints are verified against authoritative SHA-256 signatures before memory instantiation.
-            - **Hugging Face Hub Revision**: Checkpoints hosted on [`{DEFAULT_HF_REPO}`](https://huggingface.co/{DEFAULT_HF_REPO}) pinned to immutable commit `{DEFAULT_HF_REVISION}`.
-            - **Input Safety Gate**: 6-state image classification filters consumer photography and prevents non-scientific hydrological claims.
-            - **Two-Mode Quantification**: Differentiates embedded GeoTIFF coordinate calculations from nominal 10m GSD approximations.
+            **Limitations.** Models were trained on dark 8-bit Sentinel-2 RGB exports from two source regions;
+            accuracy on other regions, sensors or radiometric scalings is lower than the benchmark suggests.
+            The benchmark test split is a single scene.
             """
         )
 

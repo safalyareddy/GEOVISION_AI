@@ -27,9 +27,35 @@ jobs:
       run: |
         python -m pip install --upgrade pip
         pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-        pip install --no-cache-dir -r requirements.txt
-        pip install onnxscript pytest
+        pip install --no-cache-dir -r requirements-dev.txt
 
     - name: Run Tests
       run: |
         PYTHONPATH=. pytest tests/ -v
+
+  production-runtime:
+    # The deployed app must start with requirements.txt alone (no PyTorch).
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - name: Install production requirements only
+      run: |
+        python -m pip install --upgrade pip
+        pip install --no-cache-dir -r requirements.txt
+    - name: Import the app without torch or research code
+      run: |
+        PYTHONPATH=. python - <<'PY'
+        import sys, app
+        heavy = [m for m in ("torch", "torchvision", "transformers", "segmentation_models_pytorch", "lightning", "sklearn") if m in sys.modules]
+        research = [m for m in sys.modules if m in ("src.inference", "src.models", "src.utils.model_registry", "src.train", "src.evaluate")]
+        assert not heavy, heavy
+        assert not research, research
+        allowed = {"app", "src", "src.serving", "src.utils", "src.utils.artifacts", "src.utils.domain_screener",
+                   "src.utils.geotiff", "src.utils.image_decoding", "src.utils.input_validator"}
+        loaded = {m for m in sys.modules if m == "app" or m.startswith("src")}
+        assert loaded <= allowed, loaded - allowed
+        print("production import closure OK:", sorted(loaded))
+        PY

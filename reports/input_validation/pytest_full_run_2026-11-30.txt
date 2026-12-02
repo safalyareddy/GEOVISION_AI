@@ -1,0 +1,260 @@
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+_________ test_screener_self_check_failure_falls_back_to_confirmation __________
+------------------------------ Captured log call -------------------------------
+WARNING  geovision.domain_screener:domain_screener.py:114 Domain screener unavailable: RuntimeError: self-check failed on bundled_sample: score 0.8578 vs recorded 0.0100
+=========================== short test summary info ============================
+PASSED tests/test_2026_improvements.py::test_weighted_bce_loss_forward
+PASSED tests/test_2026_improvements.py::test_tversky_loss_recall_prioritization
+PASSED tests/test_2026_improvements.py::test_focal_tversky_loss_empty_mask_stability
+PASSED tests/test_2026_improvements.py::test_combo_recall_loss_forward
+PASSED tests/test_2026_improvements.py::test_advanced_satellite_dataset_loading
+PASSED tests/test_2026_improvements.py::test_advanced_dataloader_batching
+PASSED tests/test_cloud_inference.py::test_pytorch_inference_on_bundled_sample
+PASSED tests/test_cloud_inference.py::test_overlay_generation
+PASSED tests/test_cloud_inference.py::test_onnx_inference_on_bundled_sample
+PASSED tests/test_cloud_inference.py::test_no_prediction_metrics_after_load_failure
+PASSED tests/test_dataset.py::test_load_dataset_config
+PASSED tests/test_dataset.py::test_dataset_train_val_test_loading
+PASSED tests/test_dataset.py::test_dataset_item_access_and_shapes
+PASSED tests/test_dataset.py::test_get_pair_paths
+PASSED tests/test_dataset.py::test_invalid_split_raises_value_error
+PASSED tests/test_dataset.py::test_missing_directory_raises_file_not_found_error
+PASSED tests/test_dataset.py::test_unmatched_pairs_raises_value_error
+PASSED tests/test_dataset.py::test_out_of_range_index_raises_index_error
+PASSED tests/test_dataset.py::test_get_dataloader_creation
+PASSED tests/test_evaluate.py::test_calculate_metrics_perfect_match
+PASSED tests/test_evaluate.py::test_calculate_metrics_no_overlap
+PASSED tests/test_evaluate.py::test_calculate_metrics_hand_computable_partial_overlap
+PASSED tests/test_evaluate.py::test_calculate_metrics_empty_mask_handling
+PASSED tests/test_evaluate.py::test_model_evaluator_execution
+PASSED tests/test_evaluate.py::test_run_benchmark_suite_returns_all_models
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_a_architecture_construction[fpn]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_a_architecture_construction[unet_plusplus]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_a_architecture_construction[deeplabv3_plus]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_a_architecture_construction[segformer]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_b_checkpoint_loading[fpn]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_b_checkpoint_loading[unet_plusplus]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_b_checkpoint_loading[deeplabv3_plus]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_b_checkpoint_loading[segformer]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_c_tensor_inference[fpn]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_c_tensor_inference[unet_plusplus]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_c_tensor_inference[deeplabv3_plus]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_c_tensor_inference[segformer]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_d_segmentation_output[fpn]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_d_segmentation_output[unet_plusplus]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_d_segmentation_output[deeplabv3_plus]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_d_segmentation_output[segformer]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_e_device_testing[fpn]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_e_device_testing[unet_plusplus]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_e_device_testing[deeplabv3_plus]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_e_device_testing[segformer]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_f_repeated_inference[fpn]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_f_repeated_inference[unet_plusplus]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_f_repeated_inference[deeplabv3_plus]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_f_repeated_inference[segformer]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_g_onnx_integration[fpn]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_g_onnx_integration[unet_plusplus]
+PASSED tests/test_four_model_validation.py::TestFourModelValidation::test_h_frontend_integration
+PASSED tests/test_inference_pipeline.py::TestInferencePipeline::test_pytorch_inference_all_models[unet_plusplus]
+PASSED tests/test_inference_pipeline.py::TestInferencePipeline::test_pytorch_inference_all_models[deeplabv3_plus]
+PASSED tests/test_inference_pipeline.py::TestInferencePipeline::test_pytorch_inference_all_models[segformer]
+PASSED tests/test_inference_pipeline.py::TestInferencePipeline::test_pytorch_inference_all_models[fpn]
+PASSED tests/test_inference_pipeline.py::TestInferencePipeline::test_onnx_inference_all_models[fpn]
+PASSED tests/test_inference_pipeline.py::TestInferencePipeline::test_onnx_inference_all_models[unet_plusplus]
+PASSED tests/test_inference_pipeline.py::TestInferencePipeline::test_invalid_model_name_raises_value_error
+PASSED tests/test_inference_pipeline.py::TestInferencePipeline::test_invalid_threshold_raises_value_error
+PASSED tests/test_inference_pipeline.py::TestInferencePipeline::test_predict_all_models_sequential
+PASSED tests/test_inference_pipeline.py::TestInferencePipeline::test_metadata_and_status
+PASSED tests/test_input_gate_acceptance.py::test_01_bundled_sentinel2_sample_accepted
+PASSED tests/test_input_gate_acceptance.py::test_02_genuine_tiles_without_georeferencing_accepted_unverified[png-patch_0000]
+PASSED tests/test_input_gate_acceptance.py::test_02_genuine_tiles_without_georeferencing_accepted_unverified[png-patch_0005]
+PASSED tests/test_input_gate_acceptance.py::test_02_genuine_tiles_without_georeferencing_accepted_unverified[png-patch_0010]
+PASSED tests/test_input_gate_acceptance.py::test_02_genuine_tiles_without_georeferencing_accepted_unverified[png-patch_0015]
+PASSED tests/test_input_gate_acceptance.py::test_02_genuine_tiles_without_georeferencing_accepted_unverified[png-patch_0020]
+PASSED tests/test_input_gate_acceptance.py::test_02_genuine_tiles_without_georeferencing_accepted_unverified[png-patch_0025]
+PASSED tests/test_input_gate_acceptance.py::test_02_genuine_tiles_without_georeferencing_accepted_unverified[png-patch_0030]
+PASSED tests/test_input_gate_acceptance.py::test_02_genuine_tiles_without_georeferencing_accepted_unverified[png-patch_0035]
+PASSED tests/test_input_gate_acceptance.py::test_02_genuine_tiles_without_georeferencing_accepted_unverified[png-patch_0040]
+PASSED tests/test_input_gate_acceptance.py::test_02_genuine_tiles_without_georeferencing_accepted_unverified[png-patch_0045]
+PASSED tests/test_input_gate_acceptance.py::test_02_genuine_tiles_without_georeferencing_accepted_unverified[png-patch_0050]
+PASSED tests/test_input_gate_acceptance.py::test_02_genuine_tiles_without_georeferencing_accepted_unverified[jpeg-patch_0000]
+PASSED tests/test_input_gate_acceptance.py::test_02_genuine_tiles_without_georeferencing_accepted_unverified[jpeg-patch_0005]
+PASSED tests/test_input_gate_acceptance.py::test_02_genuine_tiles_without_georeferencing_accepted_unverified[jpeg-patch_0010]
+PASSED tests/test_input_gate_acceptance.py::test_02_genuine_tiles_without_georeferencing_accepted_unverified[jpeg-patch_0015]
+PASSED tests/test_input_gate_acceptance.py::test_02_genuine_tiles_without_georeferencing_accepted_unverified[jpeg-patch_0020]
+PASSED tests/test_input_gate_acceptance.py::test_02_genuine_tiles_without_georeferencing_accepted_unverified[jpeg-patch_0025]
+PASSED tests/test_input_gate_acceptance.py::test_02_genuine_tiles_without_georeferencing_accepted_unverified[jpeg-patch_0030]
+PASSED tests/test_input_gate_acceptance.py::test_02_genuine_tiles_without_georeferencing_accepted_unverified[jpeg-patch_0035]
+PASSED tests/test_input_gate_acceptance.py::test_02_genuine_tiles_without_georeferencing_accepted_unverified[jpeg-patch_0040]
+PASSED tests/test_input_gate_acceptance.py::test_02_genuine_tiles_without_georeferencing_accepted_unverified[jpeg-patch_0045]
+PASSED tests/test_input_gate_acceptance.py::test_02_genuine_tiles_without_georeferencing_accepted_unverified[jpeg-patch_0050]
+PASSED tests/test_input_gate_acceptance.py::test_03_georeferenced_geotiff_accepted_with_crs_and_transform
+PASSED tests/test_input_gate_acceptance.py::test_04_to_07_ordinary_images_rejected[04_flower_photo.jpg-<lambda>]
+PASSED tests/test_input_gate_acceptance.py::test_04_to_07_ordinary_images_rejected[05_logo.png-<lambda>]
+PASSED tests/test_input_gate_acceptance.py::test_04_to_07_ordinary_images_rejected[06_whatsapp_flower.jpg-<lambda>]
+PASSED tests/test_input_gate_acceptance.py::test_04_to_07_ordinary_images_rejected[06_whatsapp_china.jpg-<lambda>]
+PASSED tests/test_input_gate_acceptance.py::test_04_to_07_ordinary_images_rejected[07_screenshot.png-<lambda>]
+PASSED tests/test_input_gate_acceptance.py::test_04_to_07_ordinary_images_rejected[07_document.png-<lambda>]
+PASSED tests/test_input_gate_acceptance.py::test_08_corrupt_images_rejected[\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x01\x00\x00\x00\x01\x00\x08\x02\x00\x00\x00\xd3\x10?1\x00\x00\xec\x99IDATx\x9cu\xfd\xdb\x963G\xce-\x8a13\xc9R\xf7\x18\xb6\xaf|\xe1\x1b\xbf\xff\x0bz\xaf\xd6Wdfz\xcc\x13\x80\xa0\xb4k\xad_-U\x91y\x88@\xe081\xb1\xfd\x7f\xff?\xff\xef\x87~\xb6\xc7\xfd\xd8\xb6\xfb~<\xae\xfb\xbe\x1f\xf8\x97\xdb\x7fz\x1c\x8fc\xdf.|\x86\x9f\xc3\x9f\xf2\xb7m\xc3\x17\x1f\x1b\xfe\x8f\xbf\xd8\x1f\xdbv\xf0/\xfb\xbe\xef\xf8o|\x08\x7f\xb8\xef\xeb\xbe>\x8f\xc7\xe3:?\xf7}\xe1\x1a\xf8\xb6o\xfd\xb8/|\x0b\x17\xde\xf4\xffx\x0f>\x86\xee\x86;\xe1\xd7y\xde\xed\xb1\xed\xfc\xfe\xe3\xb1\x1d\xfb\xeb?\xc7\xf1\xba\xef\xfb|\xffn\x8f\xf3\xde\x1e\xfb\x03\x8f\xb1\x1fO^\xf5\xba\xae\xcfu\xbe\xb7m\xdb\xf6\xd7\xb6\xe1\xa9\xf0\x9e\x9f_\xbd&\x9e\r\x8ft\xf1ExQ|\x06O\xa8\x17\xc3\x9a\xe4G\xcf\xcbW\xbb\xef\xfb\xc6\xd5\xf0"\xfc\x98^\x84\xcb\xe8\xcfl\x8f\xc7\xa5W\xbb\x1e\xdb\x8e\x97\xd6\xbb\xe8\xcd\xf5\xd3\x17\xc7g\xb8\xc4\xf8Z^\x94\xeb\xc9M\xc1-Corrupted or unreadable]
+PASSED tests/test_input_gate_acceptance.py::test_08_corrupt_images_rejected[\x89PNG\r\n\x1a\ngarbagegarbagegarbagegarbagegarbagegarbagegarbagegarbagegarbagegarbagegarbagegarbagegarbagegarbagegarbagegarbagegarbagegarbagegarbagegarbage-Corrupted or unreadable]
+PASSED tests/test_input_gate_acceptance.py::test_08_corrupt_images_rejected[\xff\xd8\xff\xe0\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00-Corrupted or unreadable]
+PASSED tests/test_input_gate_acceptance.py::test_09_unsupported_images_rejected
+PASSED tests/test_input_gate_acceptance.py::test_10_small_or_malformed_images_handled_safely[-Zero-byte]
+PASSED tests/test_input_gate_acceptance.py::test_10_small_or_malformed_images_handled_safely[\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x10\x00\x00\x00\x10\x08\x02\x00\x00\x00\x90\x91h6\x00\x00\x00#IDATx\x9cc\xd40\x92c \x050\x91\xa4\x9aaT\x03q\x80\x89Hup0\xaa\x81\x18@r(\x01\x00\xa2\xb9\x00\x98\xf9\t\x0b\xb6\x00\x00\x00\x00IEND\xaeB`\x82-below minimum]
+PASSED tests/test_input_gate_acceptance.py::test_10_small_or_malformed_images_handled_safely[\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x01\x90\x00\x00\x00(\x08\x02\x00\x00\x00_3;7\x00\x00\x00\xa5IDATx\x9c\xed\xd41\r\x00!\x00\xc0@x!\xcc\xcc\xf8\x17\xf7\x16\xd8H\x93;\x05\x9d:\xf7Y\x03\xa0\xe0{\x1d\x00p\xcb\xb0\x80\x0c\xc3\x022\x0c\x0b\xc80, \xc3\xb0\x80\x0c\xc3\x022\x0c\x0b\xc80, \xc3\xb0\x80\x0c\xc3\x022\x0c\x0b\xc80, \xc3\xb0\x80\x0c\xc3\x022\x0c\x0b\xc80, \xc3\xb0\x80\x0c\xc3\x022\x0c\x0b\xc80, \xc3\xb0\x80\x0c\xc3\x022\x0c\x0b\xc80, \xc3\xb0\x80\x0c\xc3\x022\x0c\x0b\xc80, \xc3\xb0\x80\x0c\xc3\x022\x0c\x0b\xc80, \xc3\xb0\x80\x0c\xc3\x022\x0c\x0b\xc80, \xc3\xb0\x80\x0c\xc3\x02F\xc5\x0f\n\xac\x00\xc8\xd00\x15\xbd\x00\x00\x00\x00IEND\xaeB`\x82-Extreme aspect ratio]
+PASSED tests/test_input_gate_acceptance.py::test_10_small_or_malformed_images_handled_safely[\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc```\x00\x00\x00\x04\x00\x01\xf6\x178U\x00\x00\x00\x00IEND\xaeB`\x82-below minimum]
+PASSED tests/test_input_gate_acceptance.py::test_11_ambiguous_input_requires_explicit_confirmation
+PASSED tests/test_input_gate_acceptance.py::test_12_no_model_is_touched_after_rejection
+PASSED tests/test_input_gate_acceptance.py::test_14_sample_checkbox_uses_bundled_sample_and_runs
+PASSED tests/test_input_gate_acceptance.py::test_13_no_stale_prediction_after_rejected_upload
+PASSED tests/test_input_gate_acceptance.py::test_15_upload_takes_precedence_when_sample_off
+PASSED tests/test_input_gate_acceptance.py::test_18_threshold_change_keeps_validated_input_and_updates_mask
+PASSED tests/test_input_gate_acceptance.py::test_11b_ambiguous_upload_blocked_until_confirmed_in_ui
+PASSED tests/test_input_gate_acceptance.py::test_03b_geotiff_upload_shows_crs_and_measured_area
+PASSED tests/test_input_gate_acceptance.py::test_16_17_served_models_onnx_runtime[fpn]
+PASSED tests/test_input_gate_acceptance.py::test_16_17_served_models_onnx_runtime[unet_plusplus]
+PASSED tests/test_input_gate_acceptance.py::test_18b_threshold_semantics_are_monotone_and_consistent
+PASSED tests/test_input_validator.py::test_verified_project_sample
+PASSED tests/test_input_validator.py::test_project_sample_filename_alone_not_trusted
+PASSED tests/test_input_validator.py::test_unsupported_photograph_exif
+PASSED tests/test_input_validator.py::test_blank_white_and_blank_black_image
+PASSED tests/test_input_validator.py::test_corrupted_image_and_zero_byte
+PASSED tests/test_input_validator.py::test_oversized_upload_and_invalid_extension
+PASSED tests/test_input_validator.py::test_mime_content_mismatch
+PASSED tests/test_input_validator.py::test_invalid_dimensions_and_aspect_ratio
+PASSED tests/test_input_validator.py::test_verified_geospatial_input_with_projected_crs
+PASSED tests/test_input_validator.py::test_geotiff_missing_crs_falls_back_to_unverified
+PASSED tests/test_input_validator.py::test_projected_crs_without_units_is_not_assumed_metres
+PASSED tests/test_input_validator.py::test_projected_crs_in_feet_converted_to_metres
+PASSED tests/test_input_validator.py::test_geotiff_geographic_degrees_converted_to_metres
+PASSED tests/test_input_validator.py::test_geotiff_affine_transformation_rotated_pixels
+PASSED tests/test_input_validator.py::test_genuine_satellite_with_unusual_colors_or_no_exif
+PASSED tests/test_model_registry.py::test_compute_file_sha256_known_content
+PASSED tests/test_model_registry.py::test_compute_file_sha256_missing_file
+PASSED tests/test_model_registry.py::test_verify_checkpoint_integrity
+PASSED tests/test_model_registry.py::test_model_status_summary
+PASSED tests/test_model_registry.py::test_resolve_and_load_champion_fpn
+PASSED tests/test_model_registry.py::test_load_verified_model_invalid_architecture
+PASSED tests/test_model_registry.py::test_load_verified_model_missing_checkpoint_fails_safe
+PASSED tests/test_model_registry.py::test_hf_repo_and_pinned_revision_resolution
+PASSED tests/test_model_registry.py::test_deliberately_incorrect_checksum_rejection
+PASSED tests/test_model_registry.py::test_strict_checkpoint_loading_rejects_missing_keys
+PASSED tests/test_model_registry.py::test_get_hf_token_from_env_and_secrets
+PASSED tests/test_model_registry.py::test_verify_checkpoint_integrity_multi_hash
+PASSED tests/test_model_registry.py::test_hf_download_empty_file_rejected
+PASSED tests/test_model_registry.py::test_hf_download_hash_mismatch_rejected
+PASSED tests/test_model_registry.py::test_hf_download_failure_captures_diagnostic_and_surfaces_in_load
+PASSED tests/test_model_registry.py::test_model_status_categories
+PASSED tests/test_model_registry.py::test_obsolete_revision_override
+PASSED tests/test_model_registry.py::test_authoritative_four_model_manifest_hashes
+PASSED tests/test_model_registry.py::test_status_summary_complete_for_supported_models
+PASSED tests/test_model_registry.py::test_load_error_tracked_in_status_summary
+PASSED tests/test_models.py::test_supported_models_keys
+PASSED tests/test_models.py::test_build_model_unet_plusplus
+PASSED tests/test_models.py::test_build_model_deeplabv3_plus
+PASSED tests/test_models.py::test_build_model_segformer
+PASSED tests/test_models.py::test_invalid_model_name_raises_value_error
+PASSED tests/test_models.py::test_dice_loss_forward
+PASSED tests/test_models.py::test_focal_loss_forward
+PASSED tests/test_models.py::test_hybrid_loss_forward_and_backward
+PASSED tests/test_multi_model_audit.py::TestMultiModelAudit::test_fpn_checkpoint_loading_and_strict_weights
+PASSED tests/test_multi_model_audit.py::TestMultiModelAudit::test_unet_plusplus_checkpoint_loading_and_strict_weights
+PASSED tests/test_multi_model_audit.py::TestMultiModelAudit::test_deeplabv3_plus_checkpoint_loading_and_strict_weights
+PASSED tests/test_multi_model_audit.py::TestMultiModelAudit::test_checksum_verification_for_all_registered_models
+PASSED tests/test_multi_model_audit.py::TestMultiModelAudit::test_deliberate_checksum_mismatch_fails_safe
+PASSED tests/test_multi_model_audit.py::TestMultiModelAudit::test_strict_loading_failure_on_missing_keys
+PASSED tests/test_multi_model_audit.py::TestMultiModelAudit::test_missing_checkpoint_handling
+PASSED tests/test_multi_model_audit.py::TestMultiModelAudit::test_segformer_checkpoint_loading_and_strict_weights
+PASSED tests/test_multi_model_audit.py::TestMultiModelAudit::test_segformer_mit_b0_architecture_specifications
+PASSED tests/test_multi_model_audit.py::TestMultiModelAudit::test_huggingface_download_at_pinned_revision
+PASSED tests/test_multi_model_audit.py::TestMultiModelAudit::test_preprocessing_parity
+PASSED tests/test_multi_model_audit.py::TestMultiModelAudit::test_invalid_input_images_handling
+PASSED tests/test_multi_model_audit.py::TestMultiModelAudit::test_inference_output_dimensions_and_value_ranges
+PASSED tests/test_multi_model_audit.py::TestMultiModelAudit::test_model_selection_and_caching
+PASSED tests/test_multi_model_audit.py::TestMultiModelAudit::test_sequential_model_switching
+PASSED tests/test_multi_model_audit.py::TestMultiModelAudit::test_comparison_mode_inference
+PASSED tests/test_multi_model_audit.py::TestMultiModelAudit::test_failure_isolation_between_models
+PASSED tests/test_multi_model_audit.py::TestMultiModelAudit::test_cloud_memory_considerations
+PASSED tests/test_multi_model_audit.py::TestMultiModelAudit::test_architecture_selection_and_registry_metadata
+PASSED tests/test_multi_model_audit.py::TestMultiModelAudit::test_non_water_image_predictions
+PASSED tests/test_multi_model_audit.py::TestMultiModelAudit::test_water_image_predictions
+PASSED tests/test_multi_model_audit.py::TestMultiModelAudit::test_unified_inference_pipeline_api
+PASSED tests/test_multi_model_audit.py::TestMultiModelAudit::test_mps_or_cpu_execution_stability
+PASSED tests/test_onnx.py::test_export_to_onnx_tmp_path
+PASSED tests/test_onnx.py::test_compare_pytorch_and_onnx_inference_missing_onnx_file
+PASSED tests/test_onnx.py::test_export_to_onnx_with_saved_checkpoint
+PASSED tests/test_serving.py::test_app_and_serving_do_not_import_torch
+PASSED tests/test_serving.py::test_exactly_two_served_models_with_benchmark_metrics
+PASSED tests/test_serving.py::test_tampered_artifact_is_never_used
+PASSED tests/test_serving.py::test_serving_rejects_unvalidated_input
+PASSED tests/test_serving.py::test_serving_matches_pytorch_reference[fpn]
+PASSED tests/test_serving.py::test_serving_matches_pytorch_reference[unet_plusplus]
+PASSED tests/test_serving.py::test_serving_reproduces_benchmark_confusion_counts[fpn-expected0]
+PASSED tests/test_serving.py::test_serving_reproduces_benchmark_confusion_counts[unet_plusplus-expected1]
+PASSED tests/test_serving.py::test_ui_unetpp_selection_and_comparison
+PASSED tests/test_serving.py::test_manifest_declares_two_models_and_three_artifacts
+PASSED tests/test_serving.py::test_models_load_lazily_in_the_app
+PASSED tests/test_serving.py::test_screener_self_check_failure_falls_back_to_confirmation
+PASSED tests/test_train.py::test_seed_everything
+PASSED tests/test_train.py::test_lightning_module_initialization
+PASSED tests/test_train.py::test_training_step_computation
+PASSED tests/test_validation_gate.py::TestStateA::test_geotiff_with_valid_crs_and_pixel_scale
+PASSED tests/test_validation_gate.py::TestStateA::test_project_sample_hash_match
+PASSED tests/test_validation_gate.py::TestStateA::test_verified_area_calculation
+PASSED tests/test_validation_gate.py::TestStateB::test_real_satellite_tile_png
+PASSED tests/test_validation_gate.py::TestStateB::test_multiple_satellite_tiles_accepted
+PASSED tests/test_validation_gate.py::TestStateB::test_area_disabled_without_nominal_flag
+PASSED tests/test_validation_gate.py::TestStateB::test_area_nominal_with_flag
+PASSED tests/test_validation_gate.py::TestStateD::test_logo_rejected
+PASSED tests/test_validation_gate.py::TestStateD::test_screenshot_rejected
+PASSED tests/test_validation_gate.py::TestStateD::test_document_rejected
+PASSED tests/test_validation_gate.py::TestStateD::test_consumer_exif_rejected
+PASSED tests/test_validation_gate.py::TestStateD::test_blank_black_rejected
+PASSED tests/test_validation_gate.py::TestStateD::test_blank_white_rejected
+PASSED tests/test_validation_gate.py::TestStateD::test_area_disabled_for_non_satellite
+PASSED tests/test_validation_gate.py::TestStateE::test_zero_byte_payload
+PASSED tests/test_validation_gate.py::TestStateE::test_corrupted_png
+PASSED tests/test_validation_gate.py::TestStateE::test_oversized_upload
+PASSED tests/test_validation_gate.py::TestStateE::test_unsupported_extension
+PASSED tests/test_validation_gate.py::TestStateE::test_too_small_image
+PASSED tests/test_validation_gate.py::TestStateE::test_extreme_aspect_ratio
+PASSED tests/test_validation_gate.py::TestStateE::test_text_disguised_as_image
+PASSED tests/test_validation_gate.py::TestDomainScreener::test_screener_singleton
+PASSED tests/test_validation_gate.py::TestDomainScreener::test_satellite_tile_high_score
+PASSED tests/test_validation_gate.py::TestDomainScreener::test_logo_low_score
+PASSED tests/test_validation_gate.py::TestDomainScreener::test_screenshot_low_score
+PASSED tests/test_validation_gate.py::TestInferenceRejection::test_predict_rejects_logo
+PASSED tests/test_validation_gate.py::TestInferenceRejection::test_predict_onnx_rejects_logo
+PASSED tests/test_validation_gate.py::TestInferenceRejection::test_predict_all_rejects_logo
+PASSED tests/test_validation_gate.py::TestInferenceRejection::test_predict_accepts_real_satellite
+PASSED tests/test_validation_gate.py::TestEightCombinations::test_pytorch_on_real_tile[unet_plusplus]
+PASSED tests/test_validation_gate.py::TestEightCombinations::test_pytorch_on_real_tile[deeplabv3_plus]
+PASSED tests/test_validation_gate.py::TestEightCombinations::test_pytorch_on_real_tile[segformer]
+PASSED tests/test_validation_gate.py::TestEightCombinations::test_pytorch_on_real_tile[fpn]
+PASSED tests/test_validation_gate.py::TestEightCombinations::test_onnx_on_real_tile[fpn]
+PASSED tests/test_validation_gate.py::TestEightCombinations::test_onnx_on_real_tile[unet_plusplus]
+PASSED tests/test_validation_gate.py::TestPyTorchOnnxParity::test_mask_agreement[fpn]
+PASSED tests/test_validation_gate.py::TestPyTorchOnnxParity::test_mask_agreement[unet_plusplus]
+232 passed in 87.94s (0:01:27)

@@ -2,7 +2,7 @@
 headless = true
 enableCORS = false
 enableXsrfProtection = false
-maxUploadSize = 10
+maxUploadSize = 32
 
 [browser]
 gatherUsageStats = false

@@ -1,0 +1,405 @@
+{
+ "summary": {
+  "calib": {
+   "n_satellite": 119,
+   "n_non_satellite": 84,
+   "outcomes": {
+    "non_satellite->ambiguous": 9,
+    "non_satellite->reject": 75,
+    "satellite->accept": 119
+   },
+   "states": {
+    "non_satellite->STATE_C_AMBIGUOUS_INPUT": 9,
+    "non_satellite->STATE_D_NON_SATELLITE": 72,
+    "non_satellite->STATE_E_INVALID_IMAGE": 3,
+    "satellite->STATE_B_UNVERIFIED_GEOSPATIAL": 119
+   },
+   "false_accept_rate": 0.0,
+   "false_reject_rate": 0.0,
+   "satellite_needing_confirmation_rate": 0.0,
+   "non_satellite_needing_confirmation_rate": 0.1071
+  },
+  "eval": {
+   "n_satellite": 77,
+   "n_non_satellite": 82,
+   "outcomes": {
+    "non_satellite->ambiguous": 10,
+    "non_satellite->reject": 72,
+    "satellite->accept": 75,
+    "satellite->ambiguous": 2
+   },
+   "states": {
+    "non_satellite->STATE_C_AMBIGUOUS_INPUT": 10,
+    "non_satellite->STATE_D_NON_SATELLITE": 64,
+    "non_satellite->STATE_E_INVALID_IMAGE": 8,
+    "satellite->STATE_B_UNVERIFIED_GEOSPATIAL": 75,
+    "satellite->STATE_C_AMBIGUOUS_INPUT": 2
+   },
+   "false_accept_rate": 0.0,
+   "false_reject_rate": 0.0,
+   "satellite_needing_confirmation_rate": 0.026,
+   "non_satellite_needing_confirmation_rate": 0.122
+  },
+  "all": {
+   "n_satellite": 196,
+   "n_non_satellite": 166,
+   "outcomes": {
+    "non_satellite->ambiguous": 19,
+    "non_satellite->reject": 147,
+    "satellite->accept": 194,
+    "satellite->ambiguous": 2
+   },
+   "states": {
+    "non_satellite->STATE_C_AMBIGUOUS_INPUT": 19,
+    "non_satellite->STATE_D_NON_SATELLITE": 136,
+    "non_satellite->STATE_E_INVALID_IMAGE": 11,
+    "satellite->STATE_B_UNVERIFIED_GEOSPATIAL": 194,
+    "satellite->STATE_C_AMBIGUOUS_INPUT": 2
+   },
+   "false_accept_rate": 0.0,
+   "false_reject_rate": 0.0,
+   "satellite_needing_confirmation_rate": 0.0102,
+   "non_satellite_needing_confirmation_rate": 0.1145
+  }
+ },
+ "by_category": {
+  "chart_synthetic": {
+   "reject": 8
+  },
+  "document_scan": {
+   "reject": 1
+  },
+  "document_synthetic": {
+   "reject": 8
+  },
+  "document_text_photo": {
+   "reject": 1
+  },
+  "graphic_gradient": {
+   "reject": 7
+  },
+  "graphic_pattern": {
+   "reject": 1
+  },
+  "graphic_silhouette": {
+   "reject": 1
+  },
+  "hard_negative_astronomy": {
+   "ambiguous": 1
+  },
+  "hard_negative_earth_globe_from_space": {
+   "ambiguous": 1
+  },
+  "hard_negative_lunar_surface_gray": {
+   "reject": 1
+  },
+  "hard_negative_medical": {
+   "reject": 1
+  },
+  "hard_negative_microscopy": {
+   "ambiguous": 1
+  },
+  "hard_negative_texture_grass": {
+   "reject": 1
+  },
+  "hard_negative_texture_gravel": {
+   "reject": 1
+  },
+  "logo": {
+   "reject": 9
+  },
+  "naip_aerial_crop": {
+   "accept": 18
+  },
+  "noise_gaussian": {
+   "ambiguous": 6
+  },
+  "noise_uniform": {
+   "reject": 6
+  },
+  "photo_animal": {
+   "reject": 5,
+   "ambiguous": 1
+  },
+  "photo_architecture": {
+   "reject": 1
+  },
+  "photo_flower": {
+   "reject": 10
+  },
+  "photo_nature": {
+   "reject": 4,
+   "ambiguous": 3
+  },
+  "photo_object": {
+   "reject": 16,
+   "ambiguous": 1
+  },
+  "photo_object_gray": {
+   "reject": 2
+  },
+  "photo_object_or_graphic": {
+   "reject": 6
+  },
+  "photo_portrait": {
+   "reject": 1
+  },
+  "photo_portrait_gray": {
+   "reject": 1
+  },
+  "sentinel2_project_tile": {
+   "accept": 87
+  },
+  "sentinel2_thumbnail_crop": {
+   "accept": 37
+  },
+  "sentinel2_thumbnail_with_nodata": {
+   "accept": 52,
+   "ambiguous": 2
+  },
+  "solid_color": {
+   "reject": 6
+  },
+  "texture_ground_level": {
+   "reject": 1
+  },
+  "ui_screenshot_synthetic": {
+   "reject": 8
+  },
+  "whatsapp_simulated_hard_negative_earth_globe_from_space": {
+   "ambiguous": 1
+  },
+  "whatsapp_simulated_photo": {
+   "reject": 2
+  },
+  "whatsapp_simulated_photo_animal": {
+   "reject": 4,
+   "ambiguous": 1
+  },
+  "whatsapp_simulated_photo_flower": {
+   "reject": 9
+  },
+  "whatsapp_simulated_photo_nature": {
+   "reject": 4,
+   "ambiguous": 3
+  },
+  "whatsapp_simulated_photo_object": {
+   "reject": 15
+  },
+  "whatsapp_simulated_photo_object_or_graphic": {
+   "reject": 6
+  }
+ },
+ "errors": [
+  {
+   "file": "pos_s2thumb_full_s2_finland_2023-09-22.jpg",
+   "label": "1",
+   "category": "sentinel2_thumbnail_with_nodata",
+   "source_group": "s2:s2_finland",
+   "split": "eval",
+   "state": "STATE_C_AMBIGUOUS_INPUT",
+   "outcome": "ambiguous",
+   "score": 0.4611
+  },
+  {
+   "file": "pos_s2thumb_full_s2_great_lakes_2023-09-24.jpg",
+   "label": "1",
+   "category": "sentinel2_thumbnail_with_nodata",
+   "source_group": "s2:s2_great_lakes",
+   "split": "eval",
+   "state": "STATE_C_AMBIGUOUS_INPUT",
+   "outcome": "ambiguous",
+   "score": 0.5011
+  },
+  {
+   "file": "neg_macos_Animals_Penguin.png",
+   "label": "0",
+   "category": "photo_animal",
+   "source_group": "macos:Penguin",
+   "split": "eval",
+   "state": "STATE_C_AMBIGUOUS_INPUT",
+   "outcome": "ambiguous",
+   "score": 0.2945
+  },
+  {
+   "file": "neg_whatsapp_macos_Animals_Penguin.jpg",
+   "label": "0",
+   "category": "whatsapp_simulated_photo_animal",
+   "source_group": "macos:Penguin",
+   "split": "eval",
+   "state": "STATE_C_AMBIGUOUS_INPUT",
+   "outcome": "ambiguous",
+   "score": 0.2873
+  },
+  {
+   "file": "neg_macos_Nature_Earth.png",
+   "label": "0",
+   "category": "hard_negative_earth_globe_from_space",
+   "source_group": "macos:Earth",
+   "split": "calib",
+   "state": "STATE_C_AMBIGUOUS_INPUT",
+   "outcome": "ambiguous",
+   "score": 0.2648
+  },
+  {
+   "file": "neg_whatsapp_macos_Nature_Earth.jpg",
+   "label": "0",
+   "category": "whatsapp_simulated_hard_negative_earth_globe_from_space",
+   "source_group": "macos:Earth",
+   "split": "calib",
+   "state": "STATE_C_AMBIGUOUS_INPUT",
+   "outcome": "ambiguous",
+   "score": 0.2763
+  },
+  {
+   "file": "neg_macos_Nature_Leaf.png",
+   "label": "0",
+   "category": "photo_nature",
+   "source_group": "macos:Leaf",
+   "split": "eval",
+   "state": "STATE_C_AMBIGUOUS_INPUT",
+   "outcome": "ambiguous",
+   "score": 0.2829
+  },
+  {
+   "file": "neg_whatsapp_macos_Nature_Leaf.jpg",
+   "label": "0",
+   "category": "whatsapp_simulated_photo_nature",
+   "source_group": "macos:Leaf",
+   "split": "eval",
+   "state": "STATE_C_AMBIGUOUS_INPUT",
+   "outcome": "ambiguous",
+   "score": 0.2852
+  },
+  {
+   "file": "neg_macos_Nature_Lightning.png",
+   "label": "0",
+   "category": "photo_nature",
+   "source_group": "macos:Lightning",
+   "split": "calib",
+   "state": "STATE_C_AMBIGUOUS_INPUT",
+   "outcome": "ambiguous",
+   "score": 0.2969
+  },
+  {
+   "file": "neg_whatsapp_macos_Nature_Lightning.jpg",
+   "label": "0",
+   "category": "whatsapp_simulated_photo_nature",
+   "source_group": "macos:Lightning",
+   "split": "calib",
+   "state": "STATE_C_AMBIGUOUS_INPUT",
+   "outcome": "ambiguous",
+   "score": 0.304
+  },
+  {
+   "file": "neg_macos_Nature_Snowflake.png",
+   "label": "0",
+   "category": "photo_nature",
+   "source_group": "macos:Snowflake",
+   "split": "eval",
+   "state": "STATE_C_AMBIGUOUS_INPUT",
+   "outcome": "ambiguous",
+   "score": 0.4467
+  },
+  {
+   "file": "neg_whatsapp_macos_Nature_Snowflake.jpg",
+   "label": "0",
+   "category": "whatsapp_simulated_photo_nature",
+   "source_group": "macos:Snowflake",
+   "split": "eval",
+   "state": "STATE_C_AMBIGUOUS_INPUT",
+   "outcome": "ambiguous",
+   "score": 0.4577
+  },
+  {
+   "file": "neg_skimage_hubble_deep_field.png",
+   "label": "0",
+   "category": "hard_negative_astronomy",
+   "source_group": "skimage:hubble_deep_field",
+   "split": "calib",
+   "state": "STATE_C_AMBIGUOUS_INPUT",
+   "outcome": "ambiguous",
+   "score": 0.4612
+  },
+  {
+   "file": "neg_skimage_immunohistochemistry.png",
+   "label": "0",
+   "category": "hard_negative_microscopy",
+   "source_group": "skimage:immunohistochemistry",
+   "split": "eval",
+   "state": "STATE_C_AMBIGUOUS_INPUT",
+   "outcome": "ambiguous",
+   "score": 0.3129
+  },
+  {
+   "file": "neg_skimage_rocket.png",
+   "label": "0",
+   "category": "photo_object",
+   "source_group": "skimage:rocket",
+   "split": "calib",
+   "state": "STATE_C_AMBIGUOUS_INPUT",
+   "outcome": "ambiguous",
+   "score": 0.3778
+  },
+  {
+   "file": "neg_noise_gauss_0.png",
+   "label": "0",
+   "category": "noise_gaussian",
+   "source_group": "gen:noise_g:0",
+   "split": "calib",
+   "state": "STATE_C_AMBIGUOUS_INPUT",
+   "outcome": "ambiguous",
+   "score": 0.2666
+  },
+  {
+   "file": "neg_noise_gauss_1.png",
+   "label": "0",
+   "category": "noise_gaussian",
+   "source_group": "gen:noise_g:1",
+   "split": "calib",
+   "state": "STATE_C_AMBIGUOUS_INPUT",
+   "outcome": "ambiguous",
+   "score": 0.3196
+  },
+  {
+   "file": "neg_noise_gauss_2.png",
+   "label": "0",
+   "category": "noise_gaussian",
+   "source_group": "gen:noise_g:2",
+   "split": "calib",
+   "state": "STATE_C_AMBIGUOUS_INPUT",
+   "outcome": "ambiguous",
+   "score": 0.2607
+  },
+  {
+   "file": "neg_noise_gauss_3.png",
+   "label": "0",
+   "category": "noise_gaussian",
+   "source_group": "gen:noise_g:3",
+   "split": "eval",
+   "state": "STATE_C_AMBIGUOUS_INPUT",
+   "outcome": "ambiguous",
+   "score": 0.2954
+  },
+  {
+   "file": "neg_noise_gauss_4.png",
+   "label": "0",
+   "category": "noise_gaussian",
+   "source_group": "gen:noise_g:4",
+   "split": "eval",
+   "state": "STATE_C_AMBIGUOUS_INPUT",
+   "outcome": "ambiguous",
+   "score": 0.292
+  },
+  {
+   "file": "neg_noise_gauss_5.png",
+   "label": "0",
+   "category": "noise_gaussian",
+   "source_group": "gen:noise_g:5",
+   "split": "eval",
+   "state": "STATE_C_AMBIGUOUS_INPUT",
+   "outcome": "ambiguous",
+   "score": 0.3041
+  }
+ ]
+}
