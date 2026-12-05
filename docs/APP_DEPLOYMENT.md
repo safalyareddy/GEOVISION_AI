@@ -28,7 +28,6 @@
    - area: km² only with verified georeferencing, otherwise "Unavailable";
    - download buttons for the mask (original resolution) and the overlay.
 7. "Verified model performance": 4-fold spatial CV and the R2 evaluation, shown separately.
-8. "Methodology and limitations".
 
 **Image handling:**
 - Every upload is decoded by content and screened by `src/utils/input_validator.py`.

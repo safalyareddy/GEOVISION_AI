@@ -78,7 +78,10 @@ def test_rgb_upload_positive_tile_nonempty_no_banner_no_area(fmt, name, mime):
     assert not any(b in text for b in BANNER) and "nominal" not in _metric(at, "Water area").lower()
     assert not at.warning                                                   # normal-brightness tile: no banner at all
     assert [e.label for e in at.expander].count("Image Metadata & Measurement Assumptions") == 1
+    assert [e.label for e in at.expander].count("Verified model performance") == 1
+    assert "Methodology and limitations" not in [e.label for e in at.expander]
     table = " ".join(str(t.value.values) for t in at.table)
+    assert "Pixel accuracy" in table and "0.974 ± 0.005" in table and "91.56%" in table
     assert "Ordinary RGB image without georeferencing" in table and "User-provided image" in table
     assert len(at.get("download_button")) == 2
     assert not at.tabs and not at.selectbox and not at.radio and not at.slider

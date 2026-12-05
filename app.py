@@ -278,8 +278,9 @@ def _render_performance() -> None:
         a, b = st.columns(2)
         with a:
             st.markdown("**Four-fold spatial cross-validation** (training recipe, scene R1)")
-            st.table({"Metric": ["Micro-IoU", "Micro-Dice", "Precision", "Recall"],
-                      "Mean ± SD over 4 folds": [cv["micro_iou"], cv["micro_dice"], cv["precision"], cv["recall"]]})
+            st.table({"Metric": ["Pixel accuracy", "Precision", "Recall", "Micro-Dice", "Micro-IoU"],
+                      "Mean ± SD over 4 folds": [cv["pixel_accuracy"], cv["precision"], cv["recall"],
+                                                 cv["micro_dice"], cv["micro_iou"]]})
             st.caption(cv["note"])
         with b:
             st.markdown("**R2 evaluation** (production checkpoint, scene R2, 54 tiles)")
@@ -289,33 +290,6 @@ def _render_performance() -> None:
             st.caption(r2["note"] + " Pixel accuracy is dominated by land pixels (an all-land prediction scores 86.6 %) "
                        "and is not a measure of water-segmentation quality.")
         st.caption("The two evaluations use different data and protocols and are not combined.")
-
-
-def _render_methodology() -> None:
-    with st.expander("Methodology and limitations", expanded=False):
-        st.markdown(
-            """
-            **Model.** FPN with a ResNet34 encoder, Focal Tversky loss, trained on 8-bit Sentinel-2 RGB tiles.
-            Served as a SHA-256-verified ONNX graph with ONNX Runtime on CPU (no PyTorch in the app). The graph was
-            exported from the verified PyTorch checkpoint and matches it (max probability difference < 1e-4).
-
-            **Preprocessing (identical to training).** Decode → 8-bit RGB → bilinear resize to 256 × 256 → divide by
-            255. The predicted mask (probability ≥ 0.5) is resized back to the input size (nearest neighbour).
-
-            **Coverage and area.** Coverage is the share of pixels predicted as water. Area in km² is shown only for
-            GeoTIFFs with internally consistent CRS and pixel-scale tags; it is not survey-grade.
-
-            **Limitations.**
-            - Training data: two scenes of 8-bit RGB exports. The masks were rasterised from a river shapefile
-              (Kaggle *water-bodies-in-satellite-imagery*, CC BY-SA 4.0), not drawn on these images, so boundaries
-              are approximate.
-            - Brightness: the model expects dark, unstretched exports. Bright or contrast-stretched imagery (web
-              maps, screenshots) is largely outside its training range and water is under-detected.
-            - RGB only: no near-infrared, so sand, wet soil and shadows can be confused with water.
-            - Thin channels (< ~5 px) and small water bodies are often missed.
-            - The input screen is a calibrated classifier and can be wrong.
-            """
-        )
 
 
 # -----------------------------------------------------------------------------
@@ -400,7 +374,6 @@ def main():
 
     st.divider()
     _render_performance()
-    _render_methodology()
     status_slot.markdown(f"- Status: {'loaded and hash-verified' if st.session_state.get('model_loaded') else 'loads when you press Run'}")
 
 
