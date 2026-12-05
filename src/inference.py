@@ -1,4 +1,11 @@
 """
+GeoVision AI — PyTorch REFERENCE inference (development, research and parity testing only).
+
+Not used by the deployed application, which serves ONNX graphs through src/serving.py and never imports
+PyTorch. This module exists to evaluate all four research architectures and to check that the served ONNX
+graphs reproduce the PyTorch checkpoints.
+
+Original header:
 GeoVision AI — Unified Production PyTorch Inference Pipeline
 
 Provides standardized, safe, multi-architecture in-process inference for:
@@ -24,16 +31,9 @@ import numpy as np
 
 try:
     import torch
-    import torchvision.transforms as T
     HAS_TORCH = True
 except ImportError:
     HAS_TORCH = False
-
-try:
-    import onnxruntime as ort
-    HAS_ONNX = True
-except ImportError:
-    HAS_ONNX = False
 
 from src.models import SUPPORTED_MODELS
 from src.utils.model_registry import (
@@ -42,11 +42,21 @@ from src.utils.model_registry import (
     MODEL_REGISTRY,
     CHAMPION_MODEL,
     is_model_available,
+    resolve_checkpoint_path,
+    compute_file_sha256,
+)
+from src.utils.input_validator import (
+    validate_satellite_input,
+    calculate_water_area_km2,
+    prepare_validated_image,
+    ValidationResult,
+    ValidationState,
+    InputClassification,
+    AreaEstimationMode,
 )
 
 # Global in-process model cache
 _MODEL_CACHE: Dict[Tuple[str, str], Any] = {}
-_ONNX_SESSION_CACHE: Dict[str, Any] = {}
 
 # Standard Spatial Resolution & Nominal Sentinel-2 Ground Sample Distance
 STANDARD_INPUT_SIZE = (256, 256)
@@ -86,74 +96,9 @@ def load_model(model_name: str = CHAMPION_MODEL, device: str = "cpu") -> Any:
     return _MODEL_CACHE[cache_key]
 
 
-def load_onnx_session(model_name: str = CHAMPION_MODEL) -> Any:
-    """
-    Load or export and cache an optimized ONNX Runtime InferenceSession
-    for the verified model artifact.
-    """
-    if not HAS_ONNX:
-        raise RuntimeError("ONNX Runtime is not installed. Please install 'onnxruntime'.")
-    if model_name not in SUPPORTED_MODELS:
-        raise ValueError(f"Unknown architecture '{model_name}'. Choose from: {list(SUPPORTED_MODELS.keys())}")
-
-    if model_name in _ONNX_SESSION_CACHE:
-        return _ONNX_SESSION_CACHE[model_name]
-
-    onnx_path = Path("checkpoints/onnx") / f"{model_name}.onnx"
-    if not onnx_path.exists():
-        onnx_path.parent.mkdir(parents=True, exist_ok=True)
-        pt_model = load_model(model_name=model_name, device="cpu")
-        pt_model.eval()
-        dummy = torch.randn(1, 3, 256, 256, dtype=torch.float32)
-
-        export_success = False
-        primary_err = None
-        try:
-            torch.onnx.export(
-                pt_model,
-                dummy,
-                str(onnx_path),
-                input_names=["input"],
-                output_names=["output"],
-                opset_version=18,
-                dynamic_axes={"input": {0: "batch"}, "output": {0: "batch"}},
-            )
-            export_success = True
-        except Exception as e_prim:
-            primary_err = e_prim
-
-        if not export_success:
-            try:
-                import warnings
-                with warnings.catch_warnings():
-                    warnings.simplefilter("ignore")
-                    torch.onnx.export(
-                        pt_model,
-                        dummy,
-                        str(onnx_path),
-                        input_names=["input"],
-                        output_names=["output"],
-                        opset_version=14,
-                        dynamo=False,
-                        dynamic_axes={"input": {0: "batch"}, "output": {0: "batch"}},
-                    )
-                export_success = True
-            except Exception as e_fall:
-                raise RuntimeError(
-                    f"Failed to export {model_name} to ONNX. Primary: {primary_err}. Fallback: {e_fall}"
-                )
-
-    sess_opts = ort.SessionOptions()
-    sess_opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-    session = ort.InferenceSession(str(onnx_path), sess_opts, providers=["CPUExecutionProvider"])
-    _ONNX_SESSION_CACHE[model_name] = session
-    return session
-
-
 def clear_model_cache() -> None:
-    """Clear in-memory cached model weights and ONNX sessions."""
+    """Clear in-memory cached model weights."""
     _MODEL_CACHE.clear()
-    _ONNX_SESSION_CACHE.clear()
     if HAS_TORCH and torch.cuda.is_available():
         torch.cuda.empty_cache()
 
@@ -215,213 +160,116 @@ def get_model_status(model_name: Optional[str] = None) -> Union[Dict[str, Any], 
     return summary
 
 
-def _prepare_image_input(image: Union[Image.Image, np.ndarray, str, Path]) -> Tuple[Image.Image, int, int]:
-    """Normalize input into PIL RGB image while recording original dimensions."""
-    if isinstance(image, (str, Path)):
-        p = Path(image)
-        if not p.exists():
-            raise FileNotFoundError(f"Image file not found at: {p}")
-        pil_img = Image.open(p).convert("RGB")
-    elif isinstance(image, np.ndarray):
-        if image.ndim == 2:
-            pil_img = Image.fromarray(image).convert("RGB")
-        elif image.ndim == 3:
-            if image.shape[2] == 4:
-                pil_img = Image.fromarray(image, mode="RGBA").convert("RGB")
-            elif image.shape[2] == 3:
-                pil_img = Image.fromarray(image, mode="RGB")
-            elif image.shape[0] in [1, 3]:
-                # CHW format
-                arr = np.transpose(image, (1, 2, 0))
-                pil_img = Image.fromarray(arr).convert("RGB")
-            else:
-                raise ValueError(f"Unsupported image array shape: {image.shape}")
-        else:
-            raise ValueError(f"Invalid image array dimensions: {image.shape}")
-    elif isinstance(image, Image.Image):
-        pil_img = image.convert("RGB")
-    else:
-        raise TypeError(f"Unsupported image input type: {type(image)}")
 
-    orig_w, orig_h = pil_img.size
-    if orig_w <= 0 or orig_h <= 0:
-        raise ValueError(f"Image has invalid spatial dimensions ({orig_w}x{orig_h}). Dimensions must be positive.")
-    return pil_img, orig_w, orig_h
+# Shared with the production runtime (single definition of the gate enforcement and mask semantics)
+from src.serving import InputNotValidatedError, ensure_validated, threshold_to_masks, summarize_prediction  # noqa: E402
 
 
-def predict_onnx(
-    image: Union[Image.Image, np.ndarray, str, Path],
-    model_name: str = CHAMPION_MODEL,
-    threshold: float = 0.50
-) -> Dict[str, Any]:
-    """
-    Execute high-fidelity ONNX Runtime surface water segmentation inference.
 
-    Args:
-        image: PIL Image, NumPy array, or path to image file.
-        model_name: Registered model identifier ('fpn', 'unet_plusplus', 'deeplabv3_plus', 'segformer').
-        threshold: Binary decision probability cutoff in [0.0, 1.0].
+def segment_probabilities(val_res: ValidationResult, model_name: str, engine: str = "pytorch",
+                          device: str = "cpu") -> Tuple[np.ndarray, float]:
+    """PyTorch REFERENCE engine (development / parity testing only; production serves ONNX via src/serving.py).
+    Consumes the identical ValidationResult.model_input tensor and the same sigmoid as production."""
+    if engine.lower() != "pytorch":
+        raise ValueError("src.inference is the PyTorch reference engine; ONNX inference lives in src.serving.")
+    val_res = ensure_validated(val_res)
+    model = load_model(model_name=model_name, device=device)
+    t0 = time.perf_counter()
+    with torch.inference_mode():
+        out = model(torch.from_numpy(val_res.model_input).to(device))
+        logits = out.get("out", out.get("logits")) if isinstance(out, dict) else getattr(out, "logits", out)
+        probs = torch.sigmoid(logits.float()).cpu().numpy()
+    latency = (time.perf_counter() - t0) * 1000.0
+    return np.asarray(probs, dtype=np.float32).reshape(256, 256), latency
 
-    Returns:
-        Dict containing predicted mask array, PIL mask, coverage, area, latency, and metadata.
-    """
-    if not (0.0 <= threshold <= 1.0):
-        raise ValueError(f"Threshold must be in [0.0, 1.0], got {threshold}")
 
-    pil_img, orig_w, orig_h = _prepare_image_input(image)
-
-    transform = T.Compose([
-        T.Resize(STANDARD_INPUT_SIZE),
-        T.ToTensor()
-    ])
-    input_numpy = transform(pil_img).unsqueeze(0).numpy()
-
-    session = load_onnx_session(model_name=model_name)
-
-    start_time = time.perf_counter()
-    input_name = session.get_inputs()[0].name
-    outputs = session.run(None, {input_name: input_numpy})
-    raw_out = outputs[0]
-    # Sigmoid activation: 1 / (1 + exp(-logits))
-    probs_256 = 1.0 / (1.0 + np.exp(-raw_out))
-    probs_256 = np.squeeze(probs_256)
-    latency_ms = (time.perf_counter() - start_time) * 1000.0
-
-    binary_mask_256 = (probs_256 >= threshold).astype(np.uint8)
-    water_pixels = int(np.sum(binary_mask_256))
-    total_pixels = int(binary_mask_256.size)
-    water_coverage_pct = float((water_pixels / total_pixels) * 100.0)
-    water_area_km2 = float(round((water_pixels * (NOMINAL_GSD_METERS ** 2)) / 1e6, 4))
-
-    mask_256_pil = Image.fromarray(binary_mask_256 * 255, mode="L")
-    mask_orig_pil = mask_256_pil.resize((orig_w, orig_h), resample=Image.NEAREST)
-    binary_mask_orig = (np.array(mask_orig_pil) > 127).astype(np.uint8)
-
-    return {
-        "model_name": model_name,
-        "engine": "onnx",
-        "device": "cpu",
-        "threshold": float(threshold),
-        "latency_ms": round(latency_ms, 2),
-        "water_coverage_pct": round(water_coverage_pct, 2),
-        "water_area_km2": water_area_km2,
-        "water_pixels": water_pixels,
-        "total_pixels": total_pixels,
-        "original_dimensions": [orig_w, orig_h],
-        "mask_array_256": binary_mask_256,
-        "probability_map_256": probs_256,
-        "mask_image": mask_orig_pil,
-        "binary_mask": binary_mask_orig,
-        "nominal_resolution": "Sentinel-2 10m GSD (100 m²/px)",
-        "geospatial_disclaimer": "Unprojected nominal Sentinel-2 10m Ground Sample Distance approximation (100 m²/pixel). Not georeferenced survey grade without external GeoTIFF CRS/affine metadata."
-    }
+def _validate_library_input(image, allow_nominal_approximation: bool) -> ValidationResult:
+    if isinstance(image, ValidationResult):
+        return image
+    return validate_satellite_input(image=image, filename=str(image) if isinstance(image, (str, Path)) else None,
+                                    allow_nominal_approximation=allow_nominal_approximation)
 
 
 def predict(
-    image: Union[Image.Image, np.ndarray, str, Path],
+    image: Union[Image.Image, np.ndarray, str, Path, ValidationResult],
     model_name: str = CHAMPION_MODEL,
     threshold: float = 0.50,
     device: Optional[str] = None,
-    engine: str = "pytorch"
+    engine: str = "pytorch",
+    validate: bool = True,
+    allow_nominal_approximation: bool = False,
 ) -> Dict[str, Any]:
     """
-    Execute high-fidelity surface water segmentation inference via PyTorch or ONNX Runtime.
-
-    Args:
-        image: PIL Image, NumPy array, or path to image file.
-        model_name: Registered model identifier ('fpn', 'unet_plusplus', 'deeplabv3_plus', 'segformer').
-        threshold: Binary decision probability cutoff in [0.0, 1.0].
-        device: Target execution device ('cpu', 'mps') when using PyTorch. Defaults to 'cpu'.
-        engine: Inference execution engine ('pytorch' or 'onnx').
-
-    Returns:
-        Dict containing predicted mask array, PIL mask, coverage, area, latency, and metadata.
+    Segment one image. The validation gate always runs (or a ValidationResult from it is passed in).
+    `validate` is kept for signature compatibility; validate=False is refused because it would bypass the gate.
+    Raises InputNotValidatedError (a ValueError) when the gate rejects the input.
     """
-    if engine.lower() == "onnx":
-        return predict_onnx(image=image, model_name=model_name, threshold=threshold)
-
+    if not validate:
+        raise InputNotValidatedError("validate=False is not supported: pass a ValidationResult instead.")
     if not (0.0 <= threshold <= 1.0):
         raise ValueError(f"Threshold must be in [0.0, 1.0], got {threshold}")
-
+    if model_name not in SUPPORTED_MODELS:
+        raise ValueError(f"Unknown architecture '{model_name}'. Choose from: {list(SUPPORTED_MODELS.keys())}")
+    val_res = ensure_validated(_validate_library_input(image, allow_nominal_approximation))
     target_device = device or "cpu"
-    pil_img, orig_w, orig_h = _prepare_image_input(image)
-
-    # 1. Transform: PIL -> Resize (256, 256) -> Float32 [0.0, 1.0] -> NCHW tensor
-    transform = T.Compose([
-        T.Resize(STANDARD_INPUT_SIZE),
-        T.ToTensor()
-    ])
-    input_tensor = transform(pil_img).unsqueeze(0).to(target_device)
-
-    # 2. Model retrieval
-    model = load_model(model_name=model_name, device=target_device)
-
-    # 3. Deterministic Forward Pass
-    start_time = time.perf_counter()
-    with torch.inference_mode():
-        out = model(input_tensor)
-        if isinstance(out, dict):
-            logits = out.get("out", out.get("logits"))
-        elif hasattr(out, "logits"):
-            logits = out.logits
-        else:
-            logits = out
-
-        # Compute probability map via Sigmoid
-        probs_tensor = torch.sigmoid(logits).squeeze(0).squeeze(0)
-        probs_256 = probs_tensor.cpu().numpy()
-
-    latency_ms = (time.perf_counter() - start_time) * 1000.0
-
-    # 4. Binary Thresholding
-    binary_mask_256 = (probs_256 >= threshold).astype(np.uint8)
-    water_pixels = int(np.sum(binary_mask_256))
-    total_pixels = int(binary_mask_256.size)
-    water_coverage_pct = float((water_pixels / total_pixels) * 100.0)
-    water_area_km2 = float(round((water_pixels * (NOMINAL_GSD_METERS ** 2)) / 1e6, 4))
-
-    # 5. Mask at original input resolution
-    mask_256_pil = Image.fromarray(binary_mask_256 * 255, mode="L")
-    mask_orig_pil = mask_256_pil.resize((orig_w, orig_h), resample=Image.NEAREST)
-    binary_mask_orig = (np.array(mask_orig_pil) > 127).astype(np.uint8)
-
-    return {
+    probs, latency = segment_probabilities(val_res, model_name, engine=engine, device=target_device)
+    out = summarize_prediction(val_res, probs, threshold, allow_nominal_approximation=allow_nominal_approximation)
+    out.update({
         "model_name": model_name,
-        "engine": "pytorch",
-        "device": target_device,
-        "threshold": float(threshold),
-        "latency_ms": round(latency_ms, 2),
-        "water_coverage_pct": round(water_coverage_pct, 2),
-        "water_area_km2": water_area_km2,
-        "water_pixels": water_pixels,
-        "total_pixels": total_pixels,
-        "original_dimensions": [orig_w, orig_h],
-        "mask_array_256": binary_mask_256,
-        "probability_map_256": probs_256,
-        "mask_image": mask_orig_pil,
-        "binary_mask": binary_mask_orig,
-        "nominal_resolution": "Sentinel-2 10m GSD (100 m²/px)",
-        "geospatial_disclaimer": "Unprojected nominal Sentinel-2 10m Ground Sample Distance approximation (100 m²/pixel). Not georeferenced survey grade without external GeoTIFF CRS/affine metadata."
-    }
+        "engine": engine.lower(),
+        "device": target_device if engine.lower() == "pytorch" else "cpu",
+        "latency_ms": round(latency, 2),
+        "original_dimensions": list(val_res.original_size),
+        "probability_map_256": probs,
+        "validation_state": val_res.state.value,
+        "domain_status": val_res.domain_status.value,
+        "geospatial_status": val_res.geospatial_status.value,
+        "is_geospatially_verified": val_res.is_geospatially_verified,
+        "validation_result": val_res,
+    })
+    return out
 
 
 def predict_all(
-    image: Union[Image.Image, np.ndarray, str, Path],
+    image: Union[Image.Image, np.ndarray, str, Path, ValidationResult],
     threshold: float = 0.50,
     device: Optional[str] = None,
-    engine: str = "pytorch"
+    engine: str = "pytorch",
+    validate: bool = True,
+    allow_nominal_approximation: bool = False,
 ) -> Dict[str, Dict[str, Any]]:
-    """
-    Execute inference across all verified available models sequentially.
-    """
-    results = {}
-    pil_img, _, _ = _prepare_image_input(image)
-
-    for model_name in SUPPORTED_MODELS.keys():
+    """Run every available model on one validated input (validation happens once and is shared)."""
+    if not validate:
+        raise InputNotValidatedError("validate=False is not supported: pass a ValidationResult instead.")
+    val_res = ensure_validated(_validate_library_input(image, allow_nominal_approximation))
+    results: Dict[str, Dict[str, Any]] = {}
+    for model_name in SUPPORTED_MODELS:
         if is_model_available(model_name):
             try:
-                res = predict(image=pil_img, model_name=model_name, threshold=threshold, device=device, engine=engine)
-                results[model_name] = res
+                results[model_name] = predict(val_res, model_name=model_name, threshold=threshold, device=device,
+                                              engine=engine, allow_nominal_approximation=allow_nominal_approximation)
             except Exception as e:
-                results[model_name] = {"error": str(e), "model_name": model_name}
+                results[model_name] = {"error": f"{type(e).__name__}: {e}", "model_name": model_name}
     return results
+
+
+# -----------------------------------------------------------------------------
+# Reference-engine helpers (moved here from the former PyTorch-based app.py; the production app
+# is torch-free and uses src/serving.py). Each helper validates the image through the gate first.
+# -----------------------------------------------------------------------------
+def get_cached_pytorch_model(model_name: str) -> Any:
+    return load_model(model_name=model_name, device="cpu")
+
+
+def _reference_inference(image: Image.Image, threshold: float, engine: str, model_name: str):
+    val = validate_satellite_input(image=image)
+    probs, latency = segment_probabilities(val, model_name, engine=engine)
+    pred = summarize_prediction(val, probs, threshold)
+    return pred["mask_image"], pred["mask_array_256"], latency, pred["water_coverage_pct"], pred["water_area_km2"]
+
+
+def run_pytorch_inference(model: Any, image: Image.Image, threshold: float, model_name: str = CHAMPION_MODEL):
+    """(mask_img, mask_256, latency_ms, coverage_pct, area_km2_or_None). Area is None without verified georeferencing."""
+    return _reference_inference(image, threshold, "pytorch", model_name)
+
+

@@ -55,5 +55,14 @@ htmlcov/
 
 # Local Historical Archives & Research Workspaces
 archive_historical/
-experiments/
+/experiments/
 PROJECT_FILE_CLASSIFICATION.csv
+# Locally built serving artifacts (hosted on Hugging Face, see src/serving_artifacts.json)
+build/
+
+# Research outputs: keep configs, summaries and histories; exclude bulky per-run arrays, logs and checkpoints
+research/experiments/**/*.npz
+research/experiments/logs/
+research/experiments/logs_*.txt
+research/checkpoints/
+:memory:.ses

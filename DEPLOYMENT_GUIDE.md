@@ -1,3 +1,5 @@
+> **Superseded (2026-12-05).** This document describes the retired multi-architecture, multi-engine app. The current production app serves one FPN-ResNet34 model on ONNX Runtime (CPU) only. For the current deployment, see `docs/APP_DEPLOYMENT.md` and README §7–§9. Kept for history.
+
 # GeoVision AI — Production Deployment Guide
 
 This guide details the deployment architectures, hardware specifications, container configurations, and cloud hosting instructions for the GeoVision AI platform.

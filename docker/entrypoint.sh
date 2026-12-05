@@ -9,21 +9,20 @@ echo " Starting GeoVision AI Platform in Container Environment "
 echo " Public UI Port:      ${PORT}"
 echo " User UID/GID:        $(id -u):$(id -g)"
 echo " Working Directory:   $(pwd)"
-echo " Architecture:        Streamlit + PyTorch + ONNX Runtime"
+echo " Architecture:        Streamlit + ONNX Runtime (FPN, UNet++)"
 echo "=========================================================="
 
 # Ensure cache directories exist with appropriate permissions
 mkdir -p /app/checkpoints "${HOME}/.cache/geovision/checkpoints" /tmp/geovision
 
-# Pre-flight check / acquisition of all four registered checkpoints
+# Pre-flight (report only; downloads and loads nothing): list the pinned serving artifacts.
+# Models are downloaded, hash-verified and loaded lazily on first use.
 python -c "
-import sys
-from src.utils.model_registry import resolve_checkpoint_path, is_model_available, SUPPORTED_MODELS, CHAMPION_MODEL
-print('Pre-flight checkpoint verification for all architectures:')
-for m in SUPPORTED_MODELS:
-    path = resolve_checkpoint_path(m, allow_download=False)
-    status = 'Verified' if (path and path.exists()) else 'Missing'
-    print(f'  • {m:<16}: {status} ({path})')
+from src.utils.artifacts import manifest, LOCAL_DIR
+m = manifest()
+print('Serving artifacts', m['version'], '| hub revision:', (m['hub'].get('revision') or 'NOT PINNED'))
+for k, v in m['artifacts'].items():
+    print(f'  • {k:<16}: {v[\"file\"]} ({v[\"bytes\"]/1e6:.1f} MB) local={(LOCAL_DIR / v[\"file\"]).exists()}')
 " || true
 
 # Signal handling for graceful shutdown

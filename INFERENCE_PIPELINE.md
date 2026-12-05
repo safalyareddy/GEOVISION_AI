@@ -1,3 +1,5 @@
+> **Superseded (2026-12-05).** This document describes the retired multi-architecture, multi-engine app. The current production app serves one FPN-ResNet34 model on ONNX Runtime (CPU) only. For the current inference pipeline, see `docs/APP_DEPLOYMENT.md` and README §7–§9. Kept for history.
+
 # GeoVision AI — Unified Multi-Engine Inference Pipeline Specification (PyTorch & ONNX Runtime)
 
 This document details the unified production inference architecture implemented in [`src/inference.py`](file:///Users/safalyareddy/Desktop/Projects/GeoVision-AI-Satellite-Water-Body-Segmentation-Platform/src/inference.py).

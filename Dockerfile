@@ -11,25 +11,31 @@ WORKDIR /app
 
 # Install native dependencies required for OpenCV and image processing
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    libgl1 \
     libglib2.0-0 \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
 # Create unprivileged user (UID 1000 required for Hugging Face Spaces)
 RUN useradd -m -u 1000 appuser && \
-    mkdir -p /app/checkpoints /app/dataset /home/appuser/.cache && \
+    mkdir -p /home/appuser/.cache && \
     chown -R appuser:appuser /app /home/appuser
 
-# Install PyTorch CPU and Python dependencies
+# Production runtime dependencies only (ONNX Runtime; no PyTorch)
 COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu && \
     pip install --no-cache-dir -r requirements.txt
 
-# Copy application source code and adjust ownership
-COPY --chown=appuser:appuser . .
+# Copy ONLY the production application (no research code, checkpoints, datasets or PyTorch tooling).
+# Serving artifacts are resolved at runtime from the pinned Hugging Face revision in src/serving_artifacts.json,
+# or from a mounted directory via GEOVISION_ARTIFACT_DIR; both are SHA-256 verified before use.
+COPY --chown=appuser:appuser app.py ./
+COPY --chown=appuser:appuser .streamlit/ .streamlit/
+COPY --chown=appuser:appuser assets/demo/ assets/demo/
+COPY --chown=appuser:appuser docker/entrypoint.sh docker/entrypoint.sh
+COPY --chown=appuser:appuser src/__init__.py src/serving.py src/serving_artifacts.json src/
+COPY --chown=appuser:appuser src/utils/__init__.py src/utils/artifacts.py src/utils/domain_screener.py \
+     src/utils/geotiff.py src/utils/image_decoding.py src/utils/input_validator.py src/utils/
+COPY --chown=appuser:appuser src/utils/assets/ src/utils/assets/
 
 # Ensure entrypoint is executable
 RUN chmod +x docker/entrypoint.sh
