@@ -103,7 +103,7 @@ FPN at 0.50 is the reported model. "From val" thresholds were chosen on validati
 - **Test does not overlap train**: the GeoTIFF coordinates of the two scenes are disjoint. But test is a single scene and was viewed during development. The model was also picked using it, so the scores may be optimistic.
 - **Labels are approximate:** the masks were rasterised from a Nepal river shapefile, not drawn on these images.
 - **No-data pixels** (59,045 in test) are black, labelled no-water, and included in the counts. `results/metrics.json` also reports every model without them.
-- **Baselines:** "earliest saved" are the oldest checkpoints on Hugging Face. They are not the "Exp1/Exp2 Baseline" models in the historical table below, whose checkpoints are not available.
+- **The 89.38% baseline does not reproduce.** `MODEL_CHECKPOINT_REGISTRY.md` attributes it to the UNet++ file with SHA-256 `e9ac1bed…`. That file is "UNet++ (earliest saved)" above, and it scores 78.73% accuracy and 0.1171 water IoU.
 
 **ONNX (FPN):** 48.45 ms mean CPU time per tile (Intel(R) Xeon(R) Processor @ 2.30GHz, 4 CPUs), with 0 mask pixels different from PyTorch across the test set.
 
@@ -119,7 +119,7 @@ Dataset: [water bodies in satellite imagery](https://www.kaggle.com/datasets/tek
 
 ### Historical experiment table
 
-These are the earlier recorded results. The final UNet++, DeepLabV3+ and FPN rows at 0.50 are reproduced above. The baseline rows, including 89.38%, cannot be re-run because their checkpoints are missing, and SegFormer was not re-run.
+These are the earlier recorded results. The final UNet++, DeepLabV3+ and FPN rows at 0.50 are reproduced above. The UNet++ baseline row (89.38%) does **not** reproduce from the checkpoint it is attributed to (see above). The DeepLabV3+ and SegFormer baseline checkpoints are not published, so those rows are unverified, and the final SegFormer was not re-run.
 
 All models were evaluated on the identical **54 held-out test patches** ($256 \times 256$, totaling **3,538,944 test pixels** containing 473,646 ground-truth water pixels and 3,065,298 land pixels). Evaluations were executed deterministically at frozen baseline threshold $\tau = 0.50$ (the $\tau^* = 0.60$ rows used a threshold tuned on the validation patches, which overlap the training tiles).
 
