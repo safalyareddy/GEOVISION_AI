@@ -117,6 +117,33 @@ Outputs: [`results/metrics.json`](results/metrics.json), [`results/metrics.md`](
 
 Dataset: [water bodies in satellite imagery](https://www.kaggle.com/datasets/tekbahadurkshetri/water-bodies-in-satellite-imagery) by tekbahadurkshetri, CC BY-SA 4.0.
 
+### Retraining with leak-free validation (did not beat the deployed model)
+
+`scripts/train_spatial.py` retrained FPN-ResNet34 with three changes: spatial validation folds that share no pixels with training, the near-infrared band, and leaving doubtful training labels out of the loss. Test masks were not changed.
+
+| Version | Validation IoU at 0.50 (3 folds pooled) | Per fold |
+|---|---|---|
+| RGB | 0.3979 | 0.4793, 0.2606, 0.4264 |
+| RGB + near-infrared | 0.4922 | 0.5552, 0.3339, 0.5623 |
+| RGB + near-infrared, doubtful labels ignored (selected) | 0.4995 | 0.5432, 0.3389, 0.5900 |
+
+Only the selected version and the RGB control were scored on the test scene:
+
+| Model | Threshold | Water IoU | Water F1 | Precision | Recall | Pixel accuracy |
+|---|---|---|---|---|---|---|
+| **Deployed FPN (final)** | 0.50 | **0.4624** | **0.6323** | 75.81% | 54.24% | 91.56% |
+| Retrained, selected | 0.50 | 0.3649 | 0.5347 | 87.40% | 38.52% | 91.03% |
+| Retrained, selected | 0.75 (from val) | 0.3474 | 0.5156 | 88.28% | 36.42% | 90.84% |
+| Retrained, RGB control | 0.50 | 0.2832 | 0.4414 | 35.37% | 58.68% | 80.12% |
+| Retrained, RGB control | 0.90 (from val) | 0.2785 | 0.4357 | 36.66% | 53.69% | 81.39% |
+
+- **The deployed model stays.** The selected version is more precise but misses more water, so its IoU is lower.
+- **The RGB control is also below the deployed model**, so this training recipe (12 epochs, one seed) is itself weaker on the test scene. The original training script is not in this repository, so the cause was not isolated.
+- **Against that control, the two changes together scored higher** on validation and on test. This is one seed and one test scene, so it is a lead, not proof.
+- Validation and test IoU are not comparable: they come from different scenes with different water shares.
+
+Full numbers: [`results/retraining.json`](results/retraining.json).
+
 ### Historical experiment table
 
 These are the earlier recorded results. The final UNet++, DeepLabV3+ and FPN rows at 0.50 are reproduced above. The UNet++ baseline row (89.38%) does **not** reproduce from the checkpoint it is attributed to (see above). The DeepLabV3+ and SegFormer baseline checkpoints are not published, so those rows are unverified, and the final SegFormer was not re-run.
