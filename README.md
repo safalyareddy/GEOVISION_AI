@@ -69,7 +69,59 @@ graph TD
 
 ## 3. Verified Benchmark Results
 
-All models were evaluated on the identical **54 held-out test patches** ($256 \times 256$, totaling **3,538,944 test pixels** containing 473,646 ground-truth water pixels and 3,065,298 land pixels). Evaluations were executed deterministically at frozen baseline threshold $\tau = 0.50$ (with validation-only calibrated threshold $\tau^* = 0.60$ tuned strictly on the 54 validation patches to assess threshold generalization).
+### Water-class results on the test scene
+
+Produced by `evaluate.py`: TP, FP, FN and TN are summed over all 54 test tiles, then scored for the **water class**.
+
+| Model | Threshold | Water IoU | Water F1 | Precision | Recall | Pixel accuracy |
+|---|---|---|---|---|---|---|
+| All no-water baseline | n/a | 0.0000 | 0.0000 | n/a | 0.00% | 86.62% |
+| UNet++ (earliest saved) | 0.50 | 0.1171 | 0.2096 | 20.85% | 21.07% | 78.73% |
+| UNet++ (earliest saved) | 0.45 (from val) | 0.1228 | 0.2188 | 21.24% | 22.57% | 78.43% |
+| DeepLabV3+ (earliest saved) | 0.50 | 0.1338 | 0.2361 | 13.38% | 100.00% | 13.38% |
+| DeepLabV3+ (earliest saved) | 0.05 (from val) | 0.1338 | 0.2361 | 13.38% | 100.00% | 13.38% |
+| UNet++ (final) | 0.50 | 0.3623 | 0.5319 | 80.37% | 39.75% | 90.64% |
+| UNet++ (final) | 0.75 (from val) | 0.3503 | 0.5189 | 81.40% | 38.08% | 90.55% |
+| DeepLabV3+ (final) | 0.50 | 0.3365 | 0.5036 | 78.57% | 37.05% | 90.22% |
+| DeepLabV3+ (final) | 0.95 (from val) | 0.2503 | 0.4004 | 85.52% | 26.14% | 89.52% |
+| FPN (final) | 0.50 | 0.4624 | 0.6323 | 75.81% | 54.24% | 91.56% |
+| FPN (final) | 0.55 (from val) | 0.4603 | 0.6304 | 76.12% | 53.79% | 91.56% |
+
+FPN at 0.50 is the reported model. "From val" thresholds were chosen on validation data only, but that split leaks (see below), so they are not better operating points.
+
+**Why IoU and not accuracy.** The test scene is 13.38% water, so predicting "no water" everywhere already scores 86.62% accuracy while finding no water at all. Water IoU is TP / (TP + FP + FN): it ignores the easy land pixels, and that baseline scores 0.
+
+**Splits**
+
+| Split | Tiles | Water pixels | Source scene |
+| :--- | :---: | :---: | :--- |
+| Train | 306 | 3.89% | `X_train.tif`, 256 px windows every 128 px |
+| Validation | 54 | 5.51% | `X_train.tif`, same windows as train |
+| Test | 54 | 13.38% | `X_test.tif`, no overlap between tiles |
+
+- **Validation leaks:** neighbouring windows overlap by half and were split at random, so 100% of validation pixels also appear in training tiles.
+- **Test does not overlap train**: the GeoTIFF coordinates of the two scenes are disjoint. But test is a single scene and was viewed during development. The model was also picked using it, so the scores may be optimistic.
+- **Labels are approximate:** the masks were rasterised from a Nepal river shapefile, not drawn on these images.
+- **No-data pixels** (59,045 in test) are black, labelled no-water, and included in the counts. `results/metrics.json` also reports every model without them.
+- **Baselines:** "earliest saved" are the oldest checkpoints on Hugging Face. They are not the "Exp1/Exp2 Baseline" models in the historical table below, whose checkpoints are not available.
+
+**ONNX (FPN):** 48.45 ms mean CPU time per tile (Intel(R) Xeon(R) Processor @ 2.30GHz, 4 CPUs), with 0 mask pixels different from PyTorch across the test set.
+
+**Reproduce** (downloads the public dataset and the checkpoints, and checks every file's SHA-256):
+
+```bash
+pip install -r requirements-dev.txt && python scripts/rebuild_dataset.py && python evaluate.py
+```
+
+Outputs: [`results/metrics.json`](results/metrics.json), [`results/metrics.md`](results/metrics.md) and six example tiles in [`results/examples/`](results/examples), including two failures.
+
+Dataset: [water bodies in satellite imagery](https://www.kaggle.com/datasets/tekbahadurkshetri/water-bodies-in-satellite-imagery) by tekbahadurkshetri, CC BY-SA 4.0.
+
+### Historical experiment table
+
+These are the earlier recorded results. The final UNet++, DeepLabV3+ and FPN rows at 0.50 are reproduced above. The baseline rows, including 89.38%, cannot be re-run because their checkpoints are missing, and SegFormer was not re-run.
+
+All models were evaluated on the identical **54 held-out test patches** ($256 \times 256$, totaling **3,538,944 test pixels** containing 473,646 ground-truth water pixels and 3,065,298 land pixels). Evaluations were executed deterministically at frozen baseline threshold $\tau = 0.50$ (the $\tau^* = 0.60$ rows used a threshold tuned on the validation patches, which overlap the training tiles).
 
 | Model Architecture & Experiment | Model Class | Decision Threshold ($\tau$) | Pixel Accuracy (%) | Water Precision (%) | Water Recall (%) | Macro Dice | Macro IoU | Micro Dice | Micro IoU | True Positives (TP) | False Positives (FP) | False Negatives (FN) | True Negatives (TN) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |

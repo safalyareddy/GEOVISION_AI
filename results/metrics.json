@@ -1,0 +1,357 @@
+{
+  "seed": 42,
+  "splits": {
+    "train": {
+      "tiles": 306,
+      "pixels": 20054016,
+      "water_pixels": 779844,
+      "water_percent": 3.888717352175245,
+      "nodata_pixels": 297839,
+      "water_labelled_on_nodata": 0
+    },
+    "val": {
+      "tiles": 54,
+      "pixels": 3538944,
+      "water_pixels": 194823,
+      "water_percent": 5.505116780598959,
+      "nodata_pixels": 44375,
+      "water_labelled_on_nodata": 0
+    },
+    "test": {
+      "tiles": 54,
+      "pixels": 3538944,
+      "water_pixels": 473646,
+      "water_percent": 13.38382297092014,
+      "nodata_pixels": 59045,
+      "water_labelled_on_nodata": 0
+    }
+  },
+  "models": {
+    "unetpp_early": {
+      "label": "UNet++ (earliest saved)",
+      "sha256": "e9ac1bed148e6f3e8926d9008fd3fe6ad490ff8ed1dee6d79b96134ef8712c9b",
+      "hub_revision": "0ce5ce58247285c3fe9ce5270c190af8d1952637",
+      "val_threshold": 0.45,
+      "test_at_0.5": {
+        "tp": 99796,
+        "fp": 378877,
+        "fn": 373850,
+        "tn": 2686421,
+        "iou": 0.11705959839206684,
+        "f1": 0.20958523351944044,
+        "precision": 0.20848470667867208,
+        "recall": 0.2106974407046613,
+        "pixel_accuracy": 0.7873018052842882
+      },
+      "test_at_0.5_excluding_nodata": {
+        "tp": 99796,
+        "fp": 378877,
+        "fn": 373850,
+        "tn": 2627376,
+        "iou": 0.11705959839206684,
+        "f1": 0.20958523351944044,
+        "precision": 0.20848470667867208,
+        "recall": 0.2106974407046613,
+        "pixel_accuracy": 0.783692860051398
+      },
+      "test_at_val_threshold": {
+        "tp": 106892,
+        "fp": 396468,
+        "fn": 366754,
+        "tn": 2668830,
+        "iou": 0.12284827045651489,
+        "f1": 0.21881544227978128,
+        "precision": 0.21235696122059758,
+        "recall": 0.22567909366911154,
+        "pixel_accuracy": 0.7843362313729746
+      },
+      "test_at_val_threshold_excluding_nodata": {
+        "tp": 106892,
+        "fp": 396468,
+        "fn": 366754,
+        "tn": 2609785,
+        "iou": 0.12284827045651489,
+        "f1": 0.21881544227978128,
+        "precision": 0.21235696122059758,
+        "recall": 0.22567909366911154,
+        "pixel_accuracy": 0.7806769679234943
+      }
+    },
+    "deeplab_early": {
+      "label": "DeepLabV3+ (earliest saved)",
+      "sha256": "58efb3a365479b99483bfc014c301050306456747396262ef1bec3ea7646201b",
+      "hub_revision": "0ce5ce58247285c3fe9ce5270c190af8d1952637",
+      "val_threshold": 0.05,
+      "test_at_0.5": {
+        "tp": 473646,
+        "fp": 3065298,
+        "fn": 0,
+        "tn": 0,
+        "iou": 0.1338382297092014,
+        "f1": 0.23607993839390518,
+        "precision": 0.1338382297092014,
+        "recall": 1.0,
+        "pixel_accuracy": 0.1338382297092014
+      },
+      "test_at_0.5_excluding_nodata": {
+        "tp": 473646,
+        "fp": 3006253,
+        "fn": 0,
+        "tn": 0,
+        "iou": 0.13610912270729697,
+        "f1": 0.23960572094158533,
+        "precision": 0.13610912270729697,
+        "recall": 1.0,
+        "pixel_accuracy": 0.13610912270729697
+      },
+      "test_at_val_threshold": {
+        "tp": 473646,
+        "fp": 3065298,
+        "fn": 0,
+        "tn": 0,
+        "iou": 0.1338382297092014,
+        "f1": 0.23607993839390518,
+        "precision": 0.1338382297092014,
+        "recall": 1.0,
+        "pixel_accuracy": 0.1338382297092014
+      },
+      "test_at_val_threshold_excluding_nodata": {
+        "tp": 473646,
+        "fp": 3006253,
+        "fn": 0,
+        "tn": 0,
+        "iou": 0.13610912270729697,
+        "f1": 0.23960572094158533,
+        "precision": 0.13610912270729697,
+        "recall": 1.0,
+        "pixel_accuracy": 0.13610912270729697
+      }
+    },
+    "unetpp": {
+      "label": "UNet++ (final)",
+      "sha256": "497e246ef79d87f3b2255cc119e7ab8bd0045d48caf3d4710e9f6738e56c4548",
+      "hub_revision": "f8ab65762de4676796710569e23cefb23a830444",
+      "val_threshold": 0.75,
+      "test_at_0.5": {
+        "tp": 188256,
+        "fp": 45992,
+        "fn": 285390,
+        "tn": 3019306,
+        "iou": 0.36228297391645725,
+        "f1": 0.5318762413581695,
+        "precision": 0.8036610771490045,
+        "recall": 0.39746139521921436,
+        "pixel_accuracy": 0.9063613326461227
+      },
+      "test_at_0.5_excluding_nodata": {
+        "tp": 188256,
+        "fp": 45992,
+        "fn": 285390,
+        "tn": 2960261,
+        "iou": 0.36228297391645725,
+        "f1": 0.5318762413581695,
+        "precision": 0.8036610771490045,
+        "recall": 0.39746139521921436,
+        "pixel_accuracy": 0.904772523570368
+      },
+      "test_at_val_threshold": {
+        "tp": 180378,
+        "fp": 41209,
+        "fn": 293268,
+        "tn": 3024089,
+        "iou": 0.35034718512979385,
+        "f1": 0.5188994193313609,
+        "precision": 0.8140278987485728,
+        "recall": 0.3808287201834281,
+        "pixel_accuracy": 0.9054867779767072
+      },
+      "test_at_val_threshold_excluding_nodata": {
+        "tp": 180378,
+        "fp": 41209,
+        "fn": 293268,
+        "tn": 2965044,
+        "iou": 0.35034718512979385,
+        "f1": 0.5188994193313609,
+        "precision": 0.8140278987485728,
+        "recall": 0.3808287201834281,
+        "pixel_accuracy": 0.903883129941415
+      }
+    },
+    "deeplab": {
+      "label": "DeepLabV3+ (final)",
+      "sha256": "6c7c6dd4835d29be34b9eda03bdfca878914749a526c44cade99906cc1b1b827",
+      "hub_revision": "f8ab65762de4676796710569e23cefb23a830444",
+      "val_threshold": 0.95,
+      "test_at_0.5": {
+        "tp": 175500,
+        "fp": 47872,
+        "fn": 298146,
+        "tn": 3017426,
+        "iou": 0.33651762738774116,
+        "f1": 0.5035737957986738,
+        "precision": 0.7856848665007252,
+        "recall": 0.37052988941107917,
+        "pixel_accuracy": 0.9022256356698496
+      },
+      "test_at_0.5_excluding_nodata": {
+        "tp": 175500,
+        "fp": 47838,
+        "fn": 298146,
+        "tn": 2958415,
+        "iou": 0.336539567848678,
+        "f1": 0.5035983609379843,
+        "precision": 0.7858044757273729,
+        "recall": 0.37052988941107917,
+        "pixel_accuracy": 0.9005764247755467
+      },
+      "test_at_val_threshold": {
+        "tp": 123807,
+        "fp": 20955,
+        "fn": 349839,
+        "tn": 3044343,
+        "iou": 0.2503169221251069,
+        "f1": 0.400405557496022,
+        "precision": 0.8552451610229204,
+        "recall": 0.2613914189077919,
+        "pixel_accuracy": 0.8952246771918403
+      },
+      "test_at_val_threshold_excluding_nodata": {
+        "tp": 123807,
+        "fp": 20955,
+        "fn": 349839,
+        "tn": 2985298,
+        "iou": 0.2503169221251069,
+        "f1": 0.400405557496022,
+        "precision": 0.8552451610229204,
+        "recall": 0.2613914189077919,
+        "pixel_accuracy": 0.8934469075108215
+      }
+    },
+    "fpn": {
+      "label": "FPN (final)",
+      "sha256": "d21fa18c36beabdb0b139364d347a6e97c1cc00e83e9ba92630e9a7795119eb1",
+      "hub_revision": "f8ab65762de4676796710569e23cefb23a830444",
+      "val_threshold": 0.55,
+      "test_at_0.5": {
+        "tp": 256886,
+        "fp": 81954,
+        "fn": 216760,
+        "tn": 2983344,
+        "iou": 0.46235781137508997,
+        "f1": 0.6323456650329975,
+        "precision": 0.7581336323928698,
+        "recall": 0.5423586391524472,
+        "pixel_accuracy": 0.9155923348885996
+      },
+      "test_at_0.5_excluding_nodata": {
+        "tp": 256886,
+        "fp": 81929,
+        "fn": 216760,
+        "tn": 2924324,
+        "iou": 0.4623786167484138,
+        "f1": 0.6323651227566616,
+        "precision": 0.7581895724805572,
+        "recall": 0.5423586391524472,
+        "pixel_accuracy": 0.9141673364657997
+      },
+      "test_at_val_threshold": {
+        "tp": 254793,
+        "fp": 79928,
+        "fn": 218853,
+        "tn": 2985370,
+        "iou": 0.4602690877823019,
+        "f1": 0.6303894147089132,
+        "precision": 0.761210082426857,
+        "recall": 0.5379397271379891,
+        "pixel_accuracy": 0.9155734026873553
+      },
+      "test_at_val_threshold_excluding_nodata": {
+        "tp": 254793,
+        "fp": 79906,
+        "fn": 218853,
+        "tn": 2926347,
+        "iou": 0.460287380408706,
+        "f1": 0.6304065714515461,
+        "precision": 0.7612601172994242,
+        "recall": 0.5379397271379891,
+        "pixel_accuracy": 0.9141472209394583
+      }
+    }
+  },
+  "val_pixels_also_in_train": 1.0,
+  "baseline_test": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 473646,
+    "tn": 3065298,
+    "iou": 0.0,
+    "f1": 0.0,
+    "precision": null,
+    "recall": 0.0,
+    "pixel_accuracy": 0.8661617702907987
+  },
+  "environment": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cpu_count": 4,
+    "python": "3.13.18",
+    "torch": "2.16.0+cu132",
+    "onnxruntime": "1.32.0"
+  },
+  "onnx": {
+    "max_abs_probability_difference": 2.7552106547479305e-05,
+    "differing_mask_pixels_at_0.5": 0,
+    "test_at_0.5": {
+      "tp": 256886,
+      "fp": 81954,
+      "fn": 216760,
+      "tn": 2983344,
+      "iou": 0.46235781137508997,
+      "f1": 0.6323456650329975,
+      "precision": 0.7581336323928698,
+      "recall": 0.5423586391524472,
+      "pixel_accuracy": 0.9155923348885996
+    },
+    "mean_ms_per_tile": 48.44741323456871,
+    "median_ms_per_tile": 49.23162200003617,
+    "p95_ms_per_tile": 51.56731450000506,
+    "timed_runs": 162
+  },
+  "examples": [
+    {
+      "file": "examples/1_failure_patch_0016.png",
+      "stem": "patch_0016",
+      "kind": "failure",
+      "iou": 0.0
+    },
+    {
+      "file": "examples/2_failure_patch_0026.png",
+      "stem": "patch_0026",
+      "kind": "failure",
+      "iou": 0.0
+    },
+    {
+      "file": "examples/3_example_patch_0050.png",
+      "stem": "patch_0050",
+      "kind": "example",
+      "iou": 0.2745110612375761
+    },
+    {
+      "file": "examples/4_example_patch_0029.png",
+      "stem": "patch_0029",
+      "kind": "example",
+      "iou": 0.3666534966416436
+    },
+    {
+      "file": "examples/5_example_patch_0004.png",
+      "stem": "patch_0004",
+      "kind": "example",
+      "iou": 0.5517930540367284
+    },
+    {
+      "file": "examples/6_example_patch_0008.png",
+      "stem": "patch_0008",
+      "kind": "example",
+      "iou": 0.6760138050043141
+    }
+  ]
+}
